@@ -1,0 +1,4200 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="app-version" content="3.3" />
+  <title>Ponto Pronto – Kultur-Memory (v3.3 Online)</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap');
+
+    :root {
+      --bg-page: #ffffff;
+      --bg-surface: #f8fafc;
+      --bg-panel: #f1f5f9;
+      --ink-primary: #0f172a;
+      --ink-secondary: #475569;
+      --border-soft: #cbd5e1;
+      --accent-teal: #189aa3;
+      --accent-teal-dark: #117b82;
+      --accent-green: #15803d;
+      --accent-gold: #eab308;
+      --radius-card: 14px;
+      --radius-ui: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .font-display {
+      font-family: 'Fraunces', Georgia, serif;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =====================================================================
+       WEGKLICKBARES FLAGGENKARUSSELL OBEN + WIEDEREINBLENDEN-BUTTON
+       ===================================================================== */
+    .pp-flag-strip {
+      position: sticky;
+      top: 0;
+      z-index: 150;
+      background: linear-gradient(90deg, #f2f6fb 0%, #e6f6f7 50%, #f2f6fb 100%);
+      border-bottom: 1px solid #cbd5e1;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    .pp-flag-marquee {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+    }
+
+    .pp-flag-track {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      will-change: transform;
+      animation: ppFlagScroll var(--pp-scroll-duration, 34s) linear infinite;
+    }
+
+    .pp-flag-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pp-flag-strip:hover .pp-flag-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes ppFlagScroll {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(calc(-1 * var(--pp-track-shift, 50%)), 0, 0); }
+    }
+
+    .pp-flag-btn {
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 999px;
+      padding: 3px 7px;
+      font-size: 1.18rem;
+      line-height: 1.15;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .pp-flag-btn:hover {
+      background: #ffffff;
+      border-color: var(--accent-teal);
+      transform: translateY(-1px);
+    }
+
+    .pp-flag-btn.is-active {
+      background: #ffffff;
+      border-color: var(--accent-teal-dark);
+      box-shadow: 0 0 0 2px rgba(24, 154, 163, 0.25);
+    }
+
+    .pp-flag-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pp-flag-link-btn,
+    .pp-flag-home-btn,
+    .pp-flag-close-btn {
+      border: 1px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--ink-primary);
+      border-radius: 999px;
+      height: 28px;
+      padding: 0 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .pp-flag-cycle-btn {
+      border-color: #99f6e4;
+      background: #f0fdfa;
+    }
+
+    .pp-flag-cycle-btn:hover {
+      background: #ccfbf1;
+      border-color: var(--accent-teal);
+    }
+
+    .pp-flag-cycle-emoji {
+      font-size: 1.05rem;
+      line-height: 1;
+      display: inline-block;
+    }
+
+    .pp-flag-cycle-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pp-flag-close-btn {
+      width: 28px;
+      padding: 0;
+      color: var(--ink-secondary);
+    }
+
+    .pp-flag-link-btn:hover,
+    .pp-flag-close-btn:hover {
+      background: var(--bg-panel);
+      color: var(--ink-primary);
+    }
+
+    .pp-reopen-home-btn {
+      position: fixed;
+      top: 10px;
+      right: 98px;
+      z-index: 160;
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--ink-primary);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pp-reopen-home-btn:hover {
+      background: #e6f6f7;
+      border-color: var(--accent-teal);
+    }
+
+    .pp-reopen-flags-btn {
+      position: fixed;
+      top: 10px;
+      right: 12px;
+      z-index: 160;
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--ink-primary);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pp-reopen-flags-btn:hover {
+      background: #e6f6f7;
+      border-color: var(--accent-teal);
+    }
+
+    .pp-account-hint {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--accent-teal);
+      border-radius: var(--radius-ui);
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.86rem;
+      color: var(--ink-primary);
+    }
+
+    .pp-account-hint a {
+      color: var(--accent-teal-dark);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    /* Toast-Nachricht ohne alert() */
+    .toast-banner {
+      position: fixed;
+      top: 52px;
+      right: 16px;
+      z-index: 200;
+      max-width: 440px;
+      background: #ffffff;
+      color: var(--ink-primary);
+      border: 1px solid var(--border-soft);
+      border-left: 4px solid var(--accent-teal);
+      border-radius: var(--radius-ui);
+      padding: 12px 14px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .toast-banner button {
+      margin-left: auto;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .toast-banner button:hover {
+      background: var(--bg-panel);
+      color: var(--ink-primary);
+    }
+
+    /* =====================================================================
+       SETUP / MASTER-ANSICHT (#setup)
+       ===================================================================== */
+    #setup {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 18px 48px;
+    }
+
+    .setup-header {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+      margin-bottom: 22px;
+      position: relative;
+    }
+
+    .setup-brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .setup-brand-back {
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+    }
+
+    .setup-badge {
+      display: inline-block;
+      background: #e6f6f7;
+      color: var(--accent-teal-dark);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .master-version-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 2px 8px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .setup-title {
+      margin: 0;
+      font-size: clamp(1.4rem, 2.5vw, 2rem);
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .setup-subtitle {
+      margin: 4px 0 0;
+      color: var(--ink-secondary);
+      font-size: 0.92rem;
+    }
+
+    .setup-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      border: 1px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--ink-primary);
+      border-radius: var(--radius-ui);
+      padding: 10px 15px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-panel);
+      border-color: #94a3b8;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+      color: #ffffff;
+      padding: 12px 22px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(21, 128, 61, 0.24);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #166534;
+      border-color: #166534;
+    }
+
+    .btn-teal {
+      background: var(--accent-teal);
+      border-color: var(--accent-teal);
+      color: #ffffff;
+    }
+
+    .btn-teal:hover:not(:disabled) {
+      background: var(--accent-teal-dark);
+      border-color: var(--accent-teal-dark);
+    }
+
+    .btn-danger-soft {
+      background: #fff1f2;
+      border-color: #fecdd3;
+      color: #be123c;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .btn-danger-soft:hover:not(:disabled) {
+      background: #ffe4e6;
+    }
+
+    .btn-pause-active {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .btn-pause-active:hover:not(:disabled) {
+      background: #fde68a;
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .setup-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      margin-bottom: 18px;
+    }
+
+    .panel:last-child {
+      margin-bottom: 0;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .panel-note {
+      margin: 0 0 12px;
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .input-control,
+    .select-control {
+      width: 100%;
+      border: 1px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--ink-primary);
+      border-radius: var(--radius-ui);
+      padding: 10px 12px;
+      font-size: 0.92rem;
+    }
+
+    .form-row .input-control {
+      flex: 1 1 180px;
+      width: auto;
+    }
+
+    .input-control:focus,
+    .select-control:focus {
+      outline: none;
+      border-color: var(--accent-teal);
+      box-shadow: 0 0 0 3px rgba(24, 154, 163, 0.16);
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--ink-primary);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--accent-teal);
+      background: #effcfb;
+    }
+
+    .player-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .player-item {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-ui);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .player-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .player-order-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--ink-primary);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .player-item-name {
+      font-weight: 600;
+      font-size: 0.92rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .player-item-controls {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .theme-meta-box {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-ui);
+      padding: 12px;
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+      margin-top: 10px;
+    }
+
+    .theme-meta-box strong {
+      color: var(--ink-primary);
+    }
+
+    .theme-rename-box {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-ui);
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+    }
+
+    .checkbox-card {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-ui);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .stat-box {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-ui);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-top: 2px;
+      color: var(--ink-primary);
+    }
+
+    .mp-chat-messages {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-ui);
+      padding: 8px 10px;
+      font-size: 0.84rem;
+    }
+
+    .mp-chat-line {
+      padding: 4px 0;
+      border-bottom: 1px solid #f1f5f9;
+      word-break: break-word;
+    }
+
+    .mp-chat-line:last-child {
+      border-bottom: none;
+    }
+
+    .mp-chat-empty {
+      color: var(--ink-secondary);
+      font-size: 0.82rem;
+    }
+
+    /* =====================================================================
+       SPIEL-ANSICHT (#game) & 3D-KARTEN MIT STRIKTER VORDER-/RÜCKSEITE
+       ===================================================================== */
+    #game {
+      min-height: calc(100vh - 44px);
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-page);
+    }
+
+    .game-topbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-soft);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .game-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .topbar-back-mini {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+    }
+
+    .game-theme-tag {
+      display: inline-block;
+      background: #e6f6f7;
+      color: var(--accent-teal-dark);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-left: 8px;
+    }
+
+    .game-turn-text {
+      margin: 3px 0 0;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+    }
+
+    .game-topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .game-layout {
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+      flex: 1;
+    }
+
+    @media (max-width: 920px) {
+      .game-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .players-sidebar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .players-sidebar-title {
+      margin: 0 0 10px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+    }
+
+    .scoreboard-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .score-card {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-ui);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .score-card.is-active {
+      border-color: var(--accent-green);
+      background: #f0fdf4;
+      box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.15);
+    }
+
+    .score-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .score-sub {
+      font-size: 0.76rem;
+      color: var(--ink-secondary);
+    }
+
+    .score-stack-visual {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 3px;
+      margin-top: 4px;
+      min-height: 16px;
+    }
+
+    .score-stack-chip {
+      width: 11px;
+      height: 14px;
+      border-radius: 3px;
+      background: var(--accent-teal);
+      border: 1px solid var(--accent-teal-dark);
+      display: inline-block;
+    }
+
+    .score-action-chip {
+      width: 11px;
+      height: 14px;
+      border-radius: 3px;
+      background: #f59e0b;
+      border: 1px solid #d97706;
+      display: inline-block;
+    }
+
+    .score-action-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      color: #c2410c;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+
+    .score-count {
+      font-weight: 800;
+      font-size: 0.95rem;
+      background: var(--bg-panel);
+      padding: 4px 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .solo-timer-card {
+      margin-top: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-ui);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .solo-timer-card-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .solo-timer-card-sub {
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .solo-timer-card-badge {
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      font-size: 0.92rem;
+      background: var(--bg-panel);
+      padding: 4px 9px;
+      border-radius: 999px;
+      color: var(--ink-primary);
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .board-stage {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .board-status-bar {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+    }
+
+    .memory-grid {
+      width: 100%;
+      max-width: 760px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .center-spotlight-card {
+      grid-column: span 2;
+      grid-row: span 2;
+      width: 100%;
+      height: 100%;
+      min-height: 180px;
+      border-radius: 18px;
+      border: 2px solid var(--accent-teal);
+      background: #ffffff;
+      box-shadow:
+        0 14px 30px -8px rgba(15, 23, 42, 0.22),
+        0 4px 10px -2px rgba(24, 154, 163, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      position: relative;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .center-spotlight-empty {
+      border: 1px dashed #cbd5e1;
+      background: #f8fafc;
+      box-shadow: none;
+      color: #64748b;
+      font-size: clamp(0.76rem, 1.1vw, 0.88rem);
+      text-align: center;
+      cursor: default;
+    }
+
+    .center-spotlight-interactive {
+      cursor: pointer;
+    }
+
+    .center-spotlight-content {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      padding: 8px 24px 24px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: center center;
+    }
+
+    .center-spotlight-proverb-part {
+      font-size: clamp(0.76rem, 1.25vw, 1.02rem);
+      font-weight: 800;
+      line-height: 1.16;
+      color: var(--ink-primary);
+      max-width: 98%;
+      word-break: break-word;
+    }
+
+    .center-spotlight-proverb-part.is-part-b {
+      color: var(--accent-teal-dark);
+    }
+
+    .center-spotlight-symbol {
+      font-size: clamp(1.65rem, 3.2vw, 2.55rem);
+      line-height: 1.05;
+    }
+
+    .center-spotlight-label {
+      font-size: clamp(0.88rem, 1.5vw, 1.22rem);
+      font-weight: 800;
+      line-height: 1.18;
+      color: var(--ink-primary);
+      max-width: 100%;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    .center-spotlight-speak-btn {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      z-index: 4;
+      background: #e6f6f7;
+      border: 1px solid #99f6e4;
+      color: var(--accent-teal-dark);
+      border-radius: 999px;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      line-height: 1;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .center-spotlight-info-btn {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      z-index: 4;
+      background: #fefce8;
+      border: 1px solid #fde047;
+      color: #854d0e;
+      border-radius: 999px;
+      min-width: 28px;
+      width: auto;
+      height: 28px;
+      padding: 0 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 0.78rem;
+      line-height: 1;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .center-spotlight-explanation-slide {
+      width: 100%;
+      max-width: 94%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .center-spotlight-explanation-heading {
+      font-size: clamp(0.7rem, 1.05vw, 0.88rem);
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--accent-teal-dark);
+    }
+
+    .center-spotlight-explanation-text {
+      font-size: clamp(0.82rem, 1.35vw, 1.08rem);
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--ink-primary);
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    .center-spotlight-info-btn:hover,
+    .center-spotlight-info-btn.is-active {
+      background: #fef08a;
+    }
+
+    .center-spotlight-speak-btn:hover {
+      background: #ccfbf1;
+    }
+
+    .challenge-winner-bar {
+      width: 100%;
+      max-width: 760px;
+      margin-top: 10px;
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      border-radius: var(--radius-ui);
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+
+    .challenge-winner-label {
+      font-weight: 700;
+      color: #9a3412;
+    }
+
+    .challenge-winner-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn-challenge-winner {
+      background: #ffffff;
+      border: 1px solid #fb923c;
+      color: #9a3412;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-challenge-winner:hover {
+      background: #ffedd5;
+    }
+
+    .btn-challenge-winner.is-selected {
+      background: #ea580c;
+      border-color: #c2410c;
+      color: #ffffff;
+    }
+
+    .empty-card-slot {
+      aspect-ratio: 1 / 1;
+      width: 100%;
+    }
+
+    .card-scene {
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      perspective: 1100px;
+      background: #ffffff;
+      border-radius: var(--radius-card);
+    }
+
+    .card-button {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      border-radius: var(--radius-card);
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotateY(0deg);
+    }
+
+    .card-button.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: var(--radius-card);
+      overflow: hidden;
+    }
+
+    .face.back {
+      transform: rotateY(0deg);
+      z-index: 2;
+    }
+
+    .face.front {
+      transform: rotateY(180deg);
+      z-index: 1;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      box-shadow:
+        0 8px 16px -4px rgba(15, 23, 42, 0.16),
+        0 3px 6px -2px rgba(15, 23, 42, 0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(5px, 1vw, 9px);
+      text-align: center;
+      gap: 3px;
+    }
+
+    .card-button.is-matched .face.front {
+      border-color: var(--accent-gold);
+      background: #fefce8;
+      box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.45), 0 10px 18px rgba(202, 138, 4, 0.22);
+    }
+
+    .face.front.is-action-card {
+      background: linear-gradient(180deg, #f2fbf6 0%, #e1f5ea 100%);
+      border-color: #6ee7b7;
+    }
+
+    .card-button.is-matched .face.front.is-action-card {
+      border-color: var(--accent-gold);
+      background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
+    }
+
+    .center-spotlight-card.is-action-spotlight {
+      border-color: #10b981;
+      background: #f2fbf6;
+    }
+
+    .center-spotlight-card.is-action-spotlight .center-spotlight-content {
+      background: linear-gradient(180deg, #f5fcf8 0%, #e4f6ec 100%);
+    }
+
+    .card-symbol {
+      font-size: clamp(0.98rem, 2.0vw, 1.85rem);
+      line-height: 1.06;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+    }
+
+    .card-label {
+      font-size: clamp(0.54rem, 0.86vw, 0.82rem);
+      font-weight: 700;
+      line-height: 1.12;
+      color: var(--ink-primary);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      hyphens: auto;
+      max-width: 100%;
+    }
+
+    .memory-grid.grid-8x8 {
+      gap: 7px;
+    }
+
+    .memory-grid.grid-8x8 .face.front {
+      padding: 4px 5px;
+      gap: 2px;
+    }
+
+    .memory-grid.grid-8x8 .card-symbol {
+      font-size: clamp(0.84rem, 1.45vw, 1.32rem);
+    }
+
+    .memory-grid.grid-8x8 .card-label {
+      font-size: clamp(0.49rem, 0.72vw, 0.67rem);
+      line-height: 1.1;
+      -webkit-line-clamp: 3;
+    }
+
+    .memory-grid.compact .card-label {
+      font-size: clamp(0.52rem, 0.78vw, 0.7rem);
+      line-height: 1.12;
+      -webkit-line-clamp: 3;
+    }
+
+    .symbol-img {
+      display: block;
+      object-fit: contain;
+      user-select: none;
+    }
+
+    .card-symbol .symbol-img {
+      width: clamp(20px, 3.2vw, 38px);
+      height: clamp(20px, 3.2vw, 38px);
+    }
+
+    .memory-grid.grid-8x8 .card-symbol .symbol-img {
+      width: clamp(16px, 2.3vw, 28px);
+      height: clamp(16px, 2.3vw, 28px);
+    }
+
+    .center-spotlight-symbol .symbol-img {
+      width: clamp(38px, 6.2vw, 68px);
+      height: clamp(38px, 6.2vw, 68px);
+    }
+
+    .glossary-symbol .symbol-img {
+      width: 28px;
+      height: 28px;
+    }
+
+    .pp-card-back {
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      height: 100%;
+      background-color: #ffffff;
+      border-radius: var(--radius-card);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(5%, 7%, 9%);
+      user-select: none;
+      overflow: hidden;
+      box-shadow:
+        0 10px 20px -5px rgba(15, 23, 42, 0.2),
+        0 4px 8px -2px rgba(15, 23, 42, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .memory-grid.grid-8x8 .pp-card-back {
+      padding: 7.5%;
+    }
+
+    .pp-card-back-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: calc(var(--radius-card) - 4px);
+    }
+
+    .card-info-footer {
+      width: 100%;
+      max-width: 760px;
+      margin-top: 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-ui);
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+      min-height: 48px;
+    }
+
+    .card-info-footer strong {
+      color: var(--ink-primary);
+    }
+
+    .tts-controls-bar {
+      width: 100%;
+      max-width: 760px;
+      margin-top: 10px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: var(--radius-ui);
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.86rem;
+    }
+
+    .tts-controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-tts {
+      background: #ffffff;
+      border: 1px solid #86efac;
+      color: #166534;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-tts:hover {
+      background: #dcfce7;
+    }
+
+    @media (max-width: 768px) {
+      .game-layout {
+        padding: 10px;
+        gap: 12px;
+      }
+
+      .board-stage {
+        padding: 12px 10px;
+        border-radius: 14px;
+      }
+
+      .memory-grid {
+        gap: 8px;
+      }
+
+      .card-symbol {
+        font-size: clamp(1.15rem, 4.4vw, 1.8rem);
+      }
+
+      .card-label {
+        font-size: clamp(0.68rem, 2.8vw, 0.9rem);
+        line-height: 1.2;
+        -webkit-line-clamp: 3;
+      }
+
+      .memory-grid.grid-8x8 .card-symbol {
+        font-size: clamp(1.05rem, 4vw, 1.5rem);
+      }
+
+      .memory-grid.grid-8x8 .card-label {
+        font-size: clamp(0.64rem, 2.6vw, 0.82rem);
+        -webkit-line-clamp: 3;
+      }
+
+      .memory-grid.compact .card-label {
+        font-size: clamp(0.66rem, 2.6vw, 0.82rem);
+        -webkit-line-clamp: 3;
+      }
+
+      .pp-card-back {
+        padding: 7%;
+      }
+
+      .center-spotlight-card {
+        min-height: 156px;
+        padding: 8px;
+      }
+
+      .center-spotlight-label {
+        font-size: clamp(0.9rem, 3.6vw, 1.22rem);
+        -webkit-line-clamp: 2;
+      }
+
+      .center-spotlight-speak-btn {
+        width: 26px;
+        height: 26px;
+        left: 6px;
+        bottom: 6px;
+        font-size: 0.78rem;
+      }
+
+      .card-info-footer {
+        font-size: 0.94rem;
+        line-height: 1.4;
+        padding: 12px;
+      }
+
+      .btn {
+        min-height: 40px;
+        padding: 8px 12px;
+      }
+    }
+
+    /* =====================================================================
+       BEGRIFFSLISTE-ANSICHT (#glossary) – OFFLINE & ERWEITERBAR
+       ===================================================================== */
+    #glossary {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 18px 48px;
+    }
+
+    .glossary-toolbar {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    @media (max-width: 780px) {
+      .glossary-toolbar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .glossary-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .glossary-form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .glossary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .glossary-entry {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-ui);
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .glossary-entry.is-inactive {
+      background: #f8fafc;
+      border-style: dashed;
+      opacity: 0.78;
+    }
+
+    .glossary-entry-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .glossary-symbol {
+      font-size: 1.5rem;
+      line-height: 1.1;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .glossary-entry-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--ink-primary);
+    }
+
+    .glossary-entry-meta {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--accent-teal-dark);
+      margin-top: 2px;
+    }
+
+    .glossary-inactive-tag {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    .glossary-dup-tag {
+      display: inline-block;
+      background: #fee2e2;
+      color: #991b1b;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    .glossary-entry-info {
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+      margin-top: 4px;
+    }
+
+    .glossary-entry-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .emoji-warning-box {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      border-radius: var(--radius-ui);
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+
+    /* Google-Translate-Banner ausblenden */
+    #google_translate_element,
+    .goog-te-gadget,
+    .goog-te-combo,
+    .goog-te-banner-frame.skiptranslate,
+    iframe.skiptranslate,
+    #goog-gt-tt,
+    .goog-te-balloon-frame,
+    .VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
+    body > .skiptranslate {
+      display: none !important;
+      visibility: hidden !important;
+      height: 0 !important;
+      overflow: hidden !important;
+      pointer-events: none !important;
+    }
+    body { top: 0 !important; position: static !important; }
+    .goog-text-highlight { background: none !important; box-shadow: none !important; }
+  </style>
+</head>
+<body>
+  <!-- Wegklickbares Flaggenkarussell oben -->
+  <div id="pp-flag-strip" class="pp-flag-strip notranslate" translate="no" aria-label="Sprachauswahl per Flagge">
+    <div class="pp-flag-marquee" aria-hidden="false">
+      <div id="pp-flag-track" class="pp-flag-track"></div>
+    </div>
+    <div class="pp-flag-actions">
+      <a href="https://www.freundeskreis-leutenbach-winnenden.de/" class="pp-flag-home-btn" title="Zurück zum Menü und zur Vereinsseite des Freundeskreises">← Freundeskreis</a>
+      <a id="pp-all-flags-cycle-link" href="fflw-international.html?return=ponto-pronto.html" class="pp-flag-link-btn pp-flag-cycle-btn" title="Übersicht aller Sprachen &amp; Länder öffnen (kehrt automatisch zurück)">
+        <span id="pp-cycle-flag-emoji" class="pp-flag-cycle-emoji" aria-hidden="true">🇩🇪</span>
+        <span class="pp-flag-cycle-label">Alle</span>
+      </a>
+      <button type="button" id="pp-close-flags-btn" class="pp-flag-close-btn" title="Flaggenleiste ausblenden" aria-label="Flaggenleiste ausblenden">✕</button>
+    </div>
+  </div>
+
+  <!-- Kleine Buttons wenn Flaggenleiste weggeklickt ist -->
+  <a href="https://www.freundeskreis-leutenbach-winnenden.de/" id="pp-reopen-home-btn" class="pp-reopen-home-btn hidden notranslate" translate="no" title="Zurück zum Menü und zur Vereinsseite des Freundeskreises">
+    ← Freundeskreis
+  </a>
+  <button type="button" id="pp-reopen-flags-btn" class="pp-reopen-flags-btn hidden notranslate" translate="no" title="Flaggenleiste wieder einblenden" aria-label="Flaggenleiste wieder einblenden">
+    🌐 Flaggen
+  </button>
+
+  <div id="toast-box" class="toast-banner hidden" role="status" aria-live="polite">
+    <span id="toast-text"></span>
+    <button type="button" id="closeToastBtn" aria-label="Hinweis schließen">✕</button>
+  </div>
+
+  <!-- =====================================================================
+       MASTER / SETUP-ANSICHT (#setup)
+       ===================================================================== -->
+  <section id="setup" aria-label="Spieleinstellungen">
+    <div id="pp-account-hint" class="pp-account-hint hidden">
+      <span id="pp-account-hint-text"></span>
+      <a href="konto-anlegen.html">Konto / Hilfe →</a>
+    </div>
+
+    <header class="setup-header">
+      <div class="setup-brand">
+        <div id="setup-back-preview" class="setup-brand-back"></div>
+        <div>
+          <span class="setup-badge">Master &amp; Setup • Online- &amp; Lokal-Modus</span>
+          <span class="master-version-tag" title="Aktuelle Programmversion">v3.3</span>
+          <h1 class="setup-title font-display">Ponto Pronto – Kultur-Memory</h1>
+          <p class="setup-subtitle">Spieler:innen festlegen, Thema wählen oder JSON laden und Partie starten.</p>
+        </div>
+      </div>
+
+      <div class="setup-actions">
+        <button id="resumeGameBtn" type="button" class="btn hidden">
+          Zur laufenden Partie →
+        </button>
+        <button id="openGlossaryBtn" type="button" class="btn">
+          📖 Begriffsliste
+        </button>
+        <button id="setupExportJsonBtn" type="button" class="btn">
+          📤 Exportieren
+        </button>
+        <button id="startGameBtn" type="button" class="btn btn-primary">
+          🎲 Mischen &amp; Spielen
+        </button>
+      </div>
+    </header>
+
+    <div class="panel" id="mp-setup-panel">
+      <div class="panel-head">
+        <h2 class="panel-title font-display">Online-Raum (Apps Script + Google Drive)</h2>
+        <span id="mp-room-status" class="setup-badge">Lokaler Modus</span>
+      </div>
+      <p class="panel-note">Raum erstellen (du bist Master) oder mit Raumcode beitreten. Parallel könnt ihr über WhatsApp, Discord oder Telefon sprechen.</p>
+
+      <div class="form-row">
+        <input id="mp-script-url" type="text" placeholder="Google Apps Script Web-App-URL (https://script.google.com/macros/s/.../exec)" class="input-control" />
+      </div>
+
+      <div class="form-row">
+        <input id="mp-player-name" type="text" placeholder="Dein Name im Raum…" class="input-control" />
+        <input id="mp-room-code" type="text" placeholder="Raumcode (z. B. AB12CD)" class="input-control" style="max-width: 180px; text-transform: uppercase;" />
+        <button id="mp-create-room-btn" type="button" class="btn btn-teal">Raum erstellen</button>
+        <button id="mp-join-room-btn" type="button" class="btn btn-primary">Beitreten</button>
+      </div>
+    </div>
+
+    <div class="setup-grid">
+      <div>
+        <!-- Spielerverwaltung -->
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title font-display">1. Spieler:innen</h2>
+            <span id="players-count-label" class="setup-badge">2 Spieler:innen</span>
+          </div>
+          <p class="panel-note">Namen hinzufügen, sortieren oder aus gespeicherten Namen wählen.</p>
+
+          <div class="form-row">
+            <input
+              id="player-input"
+              type="text"
+              list="remembered-names-list"
+              placeholder="Spielername eingeben…"
+              class="input-control"
+            />
+            <datalist id="remembered-names-list"></datalist>
+            <button id="addPlayerBtn" type="button" class="btn btn-teal">+ Hinzufügen</button>
+          </div>
+
+          <div id="remembered-chips" class="chips-wrap"></div>
+          <ul id="setup-players-list" class="player-list"></ul>
+        </div>
+
+        <!-- Themenauswahl, Themenname editieren & JSON-Import -->
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title font-display">2. Themen &amp; JSON-Import</h2>
+            <button id="shuffleThemesBtn" type="button" class="btn">🔀 Themen mischen</button>
+          </div>
+          <p class="panel-note">Alle Kultur-Memory-Themen stehen bereit, lassen sich umbenennen oder per JSON ergänzen.</p>
+
+          <label for="theme-select" class="field-label">Themenbereich</label>
+          <select id="theme-select" class="select-control"></select>
+
+          <div id="theme-description-box" class="theme-meta-box"></div>
+
+          <div id="theme-rename-box" class="theme-rename-box">
+            <label for="theme-name-edit-input" class="field-label">Themennamen bearbeiten</label>
+            <div class="form-row" style="margin-bottom: 0;">
+              <input
+                id="theme-name-edit-input"
+                type="text"
+                placeholder="z. B. Redensarten"
+                class="input-control"
+              />
+              <button id="saveThemeNameBtn" type="button" class="btn btn-teal">
+                ✏️ Namen speichern
+              </button>
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-top: 12px; margin-bottom: 0;">
+            <input id="json-file-input" type="file" accept=".json,application/json" class="hidden" />
+            <button id="importJsonBtn" type="button" class="btn">
+              📥 JSON-Thema laden
+            </button>
+            <button id="downloadSampleJsonBtn" type="button" class="btn">
+              📄 Beispiel-JSON speichern
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <!-- Spielfeld- & Spieloptionen -->
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title font-display">3. Spielfeld &amp; Spieloptionen</h2>
+          </div>
+          <p class="panel-note">Quadratisches Raster mit freiem Mittelbereich für eine ruhige Tischanordnung.</p>
+
+          <div class="options-grid">
+            <div>
+              <label for="grid-size-select" class="field-label">Rastergröße</label>
+              <select id="grid-size-select" class="select-control">
+                <option value="5">5 × 5 (25 Felder, 21 frei)</option>
+                <option value="6" selected>6 × 6 (36 Felder, 32 frei)</option>
+                <option value="7">7 × 7 (49 Felder, 45 frei)</option>
+                <option value="8">8 × 8 (64 Felder, 60 frei)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="action-count-select" class="field-label">Anzahl Aktionskarten</label>
+              <select id="action-count-select" class="select-control"></select>
+              <div id="action-cards-preview-note" class="panel-note" style="margin: 6px 0 0; font-size: 0.78rem;"></div>
+            </div>
+          </div>
+
+          <div class="options-grid" style="margin-top: 12px;">
+            <div>
+              <label for="match-option-select" class="field-label">Treffer-Option (A / B)</label>
+              <select id="match-option-select" class="select-control">
+                <option value="A">Option A: Goldrand &amp; offen liegen lassen</option>
+                <option value="B">Option B: Vom Spielfeld entfernen</option>
+              </select>
+            </div>
+
+            <label class="checkbox-card" style="margin-top: 20px;">
+              <input id="opt-show-labels" type="checkbox" checked />
+              <span>Begriffe unter Symbolen anzeigen</span>
+            </label>
+          </div>
+
+          <div class="options-grid" style="margin-top: 12px;">
+            <label class="checkbox-card">
+              <input id="opt-solo-mode" type="checkbox" />
+              <span>Solo-Lernmodus (Allein spielen)</span>
+            </label>
+
+            <label class="checkbox-card">
+              <input id="opt-tts-auto" type="checkbox" />
+              <span>Deutsches Wort im Solo-Modus vorlesen</span>
+            </label>
+          </div>
+
+          <div class="options-grid" style="margin-top: 12px;">
+            <label class="checkbox-card">
+              <input id="opt-spotlight-full-proverb" type="checkbox" checked />
+              <span>In der Großkarte komplettes Sprichwort anzeigen (Teil 1 oben · Symbol · Teil 2 unten)</span>
+            </label>
+          </div>
+
+          <div class="options-grid" style="margin-top: 12px;">
+            <div style="grid-column: 1 / -1;">
+              <label for="solo-timer-option-select" class="field-label">Solo-Uhr &amp; Tempo pro Doppelkarte (im Master)</label>
+              <select id="solo-timer-option-select" class="select-control">
+                <option value="silent_result_end" selected>1. Uhr läuft unsichtbar mit – Ergebnis &amp; Tempo am Ende</option>
+                <option value="visible_result_end">2. Uhr sichtbar – Ergebnis &amp; Tempo erst am Ende</option>
+                <option value="off_result_end">3. Uhr ganz weg – am Ende nur das Ergebnis sichtbar</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="options-grid" style="margin-top: 12px;">
+            <label class="checkbox-card">
+              <input id="opt-show-info-footer" type="checkbox" checked />
+              <span>Infoleiste unten anzeigen</span>
+            </label>
+          </div>
+
+          <div class="options-grid" style="margin-top: 12px;">
+            <div>
+              <label for="preview-seconds-select" class="field-label">Start-Vorschau (alle Karten aufdecken)</label>
+              <select id="preview-seconds-select" class="select-control">
+                <option value="0" selected>Aus (0 Sekunden)</option>
+                <option value="3">3 Sekunden</option>
+                <option value="5">5 Sekunden</option>
+                <option value="8">8 Sekunden</option>
+                <option value="10">10 Sekunden</option>
+                <option value="custom">Eigene Sekunden…</option>
+                <option value="until_dblclick">So lange offen, bis man einen Doppelklick macht</option>
+              </select>
+            </div>
+
+            <div id="preview-custom-wrap" class="hidden">
+              <label for="preview-custom-input" class="field-label">Eigene Sekunden (1–60)</label>
+              <input
+                id="preview-custom-input"
+                type="number"
+                min="1"
+                max="60"
+                step="1"
+                value="5"
+                class="input-control"
+              />
+            </div>
+          </div>
+
+          <div id="setup-stats-strip" class="stats-strip"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       SPIEL-ANSICHT (#game)
+       ===================================================================== -->
+  <section id="game" class="hidden" aria-label="Spielfeld">
+    <header class="game-topbar">
+      <div class="game-topbar-left">
+        <div id="game-back-mini" class="topbar-back-mini"></div>
+        <div>
+          <div>
+            <strong class="font-display" style="font-size: 1.15rem;">Ponto Pronto</strong>
+            <span class="master-version-tag" title="Aktuelle Programmversion">v3.3</span>
+            <span id="game-theme-badge" class="game-theme-tag"></span>
+          </div>
+          <p id="game-status-line" class="game-turn-text"></p>
+        </div>
+      </div>
+
+      <div class="game-topbar-actions">
+        <button id="btn-next-turn" type="button" class="btn btn-teal hidden">
+          Nächster Zug →
+        </button>
+        <button id="toggleInfoFooterBtn" type="button" class="btn" title="Infoleiste unten ein- oder ausblenden">
+          ℹ️ Infoleiste
+        </button>
+        <button id="gameOpenGlossaryBtn" type="button" class="btn">
+          📖 Begriffsliste
+        </button>
+        <button id="gameRestartBtn" type="button" class="btn">
+          Neu mischen
+        </button>
+        <button id="gameOpenSetupBtn" type="button" class="btn">
+          ⚙ Setup / Neu
+        </button>
+      </div>
+    </header>
+
+    <div class="game-layout">
+      <aside class="players-sidebar">
+        <h2 class="players-sidebar-title">Spieler:innen &amp; Paare</h2>
+        <div id="game-scoreboard" class="scoreboard-list"></div>
+
+        <div class="panel" id="mp-game-panel" style="margin-top: 14px;">
+          <div class="panel-head">
+            <h3 class="panel-title font-display">Raum-Chat &amp; Zugstatus</h3>
+            <span id="mp-turn-badge" class="setup-badge hidden"></span>
+          </div>
+          <div id="mp-chat-messages" class="mp-chat-messages" style="max-height: 150px; overflow-y: auto; margin-bottom: 10px;"></div>
+          <div class="form-row">
+            <input id="mp-chat-input" type="text" placeholder="Nachricht in den Raum schreiben…" class="input-control" />
+            <button id="mp-send-chat-btn" type="button" class="btn btn-primary">Senden</button>
+          </div>
+        </div>
+      </aside>
+
+      <main id="board-stage" class="board-stage">
+        <div class="board-status-bar">
+          <span id="game-remaining-text"></span>
+          <span id="game-action-remaining-text"></span>
+          <span id="game-hint-text">Zwei verdeckte Karten auswählen.</span>
+        </div>
+
+        <div id="preview-banner" class="hidden" style="width: 100%; max-width: 760px; margin-bottom: 12px; background: #effcfb; border: 1px solid #99f6e4; border-radius: 12px; padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.9rem; font-weight: 600; color: #0f172a;">
+          <span id="preview-countdown-text">Feld-Vorschau läuft…</span>
+          <button id="btn-finish-preview-early" type="button" class="btn" style="padding: 6px 12px; font-size: 0.82rem;">Vorschau beenden</button>
+        </div>
+
+        <div id="memory-grid" class="memory-grid"></div>
+
+        <div id="challenge-winner-bar" class="challenge-winner-bar hidden" aria-label="Challenge-Gewinner auswählen"></div>
+
+        <div id="tts-controls-bar" class="tts-controls-bar" aria-label="Vorlesefunktion">
+          <span id="tts-bar-label"><strong>Vorlesehilfe (Deutsch):</strong> Wort, Spruch oder Erklärung anhören</span>
+          <div class="tts-controls-group">
+            <button id="ttsSpeakWordBtn" type="button" class="btn-tts">🔊 Vorlesen</button>
+            <button id="ttsSpeakExplainBtn" type="button" class="btn-tts">📖 Mit Erklärung</button>
+            <button id="ttsStopBtn" type="button" class="btn-tts">⏹ Stopp</button>
+          </div>
+        </div>
+
+        <div id="card-info-footer" class="card-info-footer">
+          Klicke auf eine Karte, um sie umzudrehen.
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       EIGENE BEGRIFFSLISTE-ANSICHT (#glossary) – ERWEITERBAR & OFFLINE
+       ===================================================================== -->
+  <section id="glossary" class="hidden" aria-label="Begriffsliste verwalten">
+    <header class="setup-header">
+      <div class="setup-brand">
+        <div id="glossary-back-mini" class="topbar-back-mini"></div>
+        <div>
+          <span class="setup-badge">Offline &amp; Erweiterbar • Im Browser gespeichert</span>
+          <span class="master-version-tag" title="Aktuelle Programmversion">v3.3</span>
+          <h1 class="setup-title font-display">Eigene Begriffsliste</h1>
+          <p class="setup-subtitle">Begriffe &amp; Erklärungen einsehen, hinzufügen, bearbeiten, deaktivieren oder als JSON exportieren.</p>
+        </div>
+      </div>
+
+      <div class="setup-actions">
+        <button id="glossaryExportJsonBtn" type="button" class="btn btn-teal">
+          💾 Liste als JSON exportieren
+        </button>
+        <button id="glossaryResetBtn" type="button" class="btn btn-danger-soft">
+          ↺ Standard-Begriffe wiederherstellen
+        </button>
+        <button id="glossaryBackBtn" type="button" class="btn btn-primary">
+          ← Zurück
+        </button>
+      </div>
+    </header>
+
+    <!-- Neues Paar hinzufügen / bestehenden Eintrag bearbeiten -->
+    <div class="panel">
+      <div class="panel-head">
+        <h2 id="glossary-form-title" class="panel-title font-display">Neues Begriffspaar hinzufügen</h2>
+        <button id="glossaryCancelEditBtn" type="button" class="btn hidden">Bearbeitung abbrechen</button>
+      </div>
+      <p class="panel-note">
+        Jeder Eintrag erzeugt ein Memory-Paar (2 Karten). Du kannst hier ein bestehendes Thema wählen oder direkt einen neuen Themennamen eintragen.
+      </p>
+
+      <div id="glossary-emoji-warning" class="emoji-warning-box hidden"></div>
+
+      <div class="glossary-form-grid">
+        <div>
+          <label for="gl-theme-select" class="field-label">Thema auswählen</label>
+          <select id="gl-theme-select" class="select-control"></select>
+        </div>
+        <div>
+          <label for="gl-theme-custom" class="field-label">Oder eigenes / neues Thema</label>
+          <input id="gl-theme-custom" type="text" placeholder="z. B. Musik &amp; Instrumente" class="input-control" />
+        </div>
+      </div>
+
+      <div class="glossary-form-grid">
+        <div>
+          <label for="gl-label-input" class="field-label">Begriff / Karte (Pflichtfeld)</label>
+          <input id="gl-label-input" type="text" placeholder="z. B. Geige" class="input-control" />
+        </div>
+        <div>
+          <label for="gl-symbol-input" class="field-label">Symbol / Emoji (Standard: ✨)</label>
+          <input id="gl-symbol-input" type="text" placeholder="z. B. 🎻" class="input-control" />
+        </div>
+      </div>
+
+      <div class="glossary-form-grid">
+        <div>
+          <label for="gl-info-input" class="field-label">Erklärung / Kultur-Info (Pflichtfeld)</label>
+          <input id="gl-info-input" type="text" placeholder="z. B. Streichinstrument mit vier Saiten und Bogen." class="input-control" />
+        </div>
+        <div>
+          <label for="gl-example-input" class="field-label">Beispielsatz (optional)</label>
+          <input id="gl-example-input" type="text" placeholder="z. B. Sie spielt seit Jahren Geige." class="input-control" />
+        </div>
+      </div>
+
+      <div class="form-row" style="margin-bottom: 0;">
+        <button id="glossarySaveEntryBtn" type="button" class="btn btn-primary">
+          + Begriffspaar speichern
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter & Suchleiste -->
+    <div class="panel">
+      <div class="glossary-toolbar">
+        <input id="glossary-search-input" type="text" placeholder="Begriff, Erklärung oder Beispiel suchen…" class="input-control" />
+        <select id="glossary-theme-filter" class="select-control"></select>
+        <span id="glossary-count-badge" class="setup-badge">0 Einträge</span>
+      </div>
+
+      <div id="glossary-list" class="glossary-list"></div>
+    </div>
+  </section>
+
+  <script>
+    /* =====================================================================
+       SPRACH- & FLAGGENKARUSSELL OBEN + KONTO-HINWEIS + GOOGLE TRANSLATE
+       ===================================================================== */
+    const PP_FLAG_ITEMS = [
+      { flag: '🇩🇪', lang: 'de', name: 'Deutsch' },
+      { flag: '🇬🇧', lang: 'en', name: 'English' },
+      { flag: '🇺🇦', lang: 'uk', name: 'Українська' },
+      { flag: '🇷🇺', lang: 'ru', name: 'Русский' },
+      { flag: '🇹🇷', lang: 'tr', name: 'Türkçe' },
+      { flag: '🇸🇦', lang: 'ar', name: 'العربية' },
+      { flag: '🇮🇷', lang: 'fa', name: 'فارسی' },
+      { flag: '🇦🇫', lang: 'ps', name: 'پښتو' },
+      { flag: '🇪🇷', lang: 'ti', name: 'ትግርኛ' },
+      { flag: '🇸🇴', lang: 'so', name: 'Soomaali' },
+      { flag: '🇫🇷', lang: 'fr', name: 'Français' },
+      { flag: '🇪🇸', lang: 'es', name: 'Español' },
+      { flag: '🇮🇹', lang: 'it', name: 'Italiano' },
+      { flag: '🇵🇱', lang: 'pl', name: 'Polski' },
+      { flag: '🇷🇴', lang: 'ro', name: 'Română' },
+      { flag: '🇭🇷', lang: 'hr', name: 'Hrvatski' }
+    ];
+
+    const PP_FLAGS_HIDDEN_KEY = 'pp_flags_hidden_v1';
+    const PP_SELECTED_LANG_KEY = 'pp_selected_lang_v1';
+
+    function ppReadGoogTransLang() {
+      try {
+        const m = document.cookie.match(/(?:^|;\s*)googtrans=([^;]+)/);
+        if (m && m[1]) {
+          const parts = decodeURIComponent(m[1]).split('/');
+          if (parts.length >= 3 && parts[2]) return parts[2];
+        }
+      } catch (_e) {}
+      try {
+        return localStorage.getItem(PP_SELECTED_LANG_KEY) || 'de';
+      } catch (_e) {
+        return 'de';
+      }
+    }
+
+    function ppApplyGoogleTranslateLang(lang) {
+      const targetLang = (lang || 'de').toLowerCase();
+      try { localStorage.setItem(PP_SELECTED_LANG_KEY, targetLang); } catch (_e) {}
+
+      const host = window.location.hostname || '';
+      const cookieVal = '/de/' + targetLang;
+      document.cookie = 'googtrans=' + cookieVal + ';path=/;max-age=31536000';
+      if (host && host.includes('.')) {
+        const parts = host.split('.');
+        const rootDomain = '.' + parts.slice(-2).join('.');
+        document.cookie = 'googtrans=' + cookieVal + ';path=/;domain=' + rootDomain + ';max-age=31536000';
+      }
+
+      const combo = document.querySelector('select.goog-te-combo');
+      if (combo) {
+        combo.value = targetLang;
+        combo.dispatchEvent(new Event('change'));
+      } else if (targetLang !== 'de') {
+        try {
+          window.location.hash = '#googtrans(de|' + targetLang + ')';
+          window.location.reload();
+        } catch (_e) {}
+      } else if (window.location.hash && window.location.hash.includes('googtrans')) {
+        try {
+          window.location.hash = '';
+          window.location.reload();
+        } catch (_e) {}
+      }
+
+      ppRenderFlagStrip();
+    }
+
+    function ppSyncFlagTrackMetrics() {
+      const track = document.getElementById('pp-flag-track');
+      if (!track) return;
+      const firstGroup = track.querySelector('[data-pp-group="1"]');
+      if (!firstGroup) return;
+      const groupWidth = firstGroup.getBoundingClientRect().width;
+      if (groupWidth > 0) {
+        track.style.setProperty('--pp-track-shift', groupWidth.toFixed(2) + 'px');
+        // Gleichmaessige Geschwindigkeit (~36 px/s) fuer ein ruhiges, endloses Karussell
+        const durationSec = Math.max(18, Math.round(groupWidth / 36));
+        track.style.setProperty('--pp-scroll-duration', durationSec + 's');
+      }
+    }
+
+    function ppRenderFlagStrip() {
+      const track = document.getElementById('pp-flag-track');
+      if (!track) return;
+      const activeLang = ppReadGoogTransLang();
+      const makeGroup = (groupNum, hiddenFromAT) => {
+        const buttons = PP_FLAG_ITEMS.map((item) => {
+          const isActive = item.lang === activeLang ? ' is-active' : '';
+          return `<button type="button" class="pp-flag-btn${isActive}" data-pp-lang="${item.lang}" title="${item.name} (${item.lang})" aria-label="${item.name}">${item.flag}</button>`;
+        }).join('');
+        const ariaHidden = hiddenFromAT ? ' aria-hidden="true"' : '';
+        return `<span class="pp-flag-group" data-pp-group="${groupNum}"${ariaHidden}>${buttons}</span>`;
+      };
+      track.innerHTML = makeGroup(1, false) + makeGroup(2, true);
+      requestAnimationFrame(() => {
+        ppSyncFlagTrackMetrics();
+      });
+    }
+
+    function ppSetFlagStripHidden(hidden) {
+      const strip = document.getElementById('pp-flag-strip');
+      const reopen = document.getElementById('pp-reopen-flags-btn');
+      const reopenHome = document.getElementById('pp-reopen-home-btn');
+      if (strip) strip.classList.toggle('hidden', !!hidden);
+      if (reopen) reopen.classList.toggle('hidden', !hidden);
+      if (reopenHome) reopenHome.classList.toggle('hidden', !hidden);
+      try { localStorage.setItem(PP_FLAGS_HIDDEN_KEY, hidden ? '1' : '0'); } catch (_e) {}
+    }
+
+    let ppCycleFlagTimer = null;
+    let ppCycleFlagIdx = 0;
+
+    function ppStartCycleFlagButton() {
+      const emojiEl = document.getElementById('pp-cycle-flag-emoji');
+      const linkEl = document.getElementById('pp-all-flags-cycle-link');
+      if (!emojiEl || PP_FLAG_ITEMS.length === 0) return;
+
+      const stepFlag = () => {
+        ppCycleFlagIdx = (ppCycleFlagIdx + 1) % PP_FLAG_ITEMS.length;
+        const item = PP_FLAG_ITEMS[ppCycleFlagIdx];
+        emojiEl.textContent = item.flag;
+        if (linkEl) {
+          linkEl.title = `Alle Sprachen & Länder öffnen (z. B. ${item.name}) – Rückkehr zum Spiel möglich`;
+        }
+      };
+
+      stepFlag();
+      if (ppCycleFlagTimer) clearInterval(ppCycleFlagTimer);
+      // Im 850ms-Takt wechseln, sodass klar erkennbar ist, dass hier alle Sprachen gebündelt liegen
+      ppCycleFlagTimer = setInterval(stepFlag, 1000);
+    }
+
+    function ppTriggerTranslateRefresh() {
+      const lang = ppReadGoogTransLang();
+      if (!lang || lang === 'de') return;
+      const combo = document.querySelector('select.goog-te-combo');
+      if (combo) {
+        setTimeout(() => {
+          if (combo.value !== lang) {
+            combo.value = lang;
+          }
+          combo.dispatchEvent(new Event('change'));
+        }, 80);
+      }
+    }
+
+    function ppInitFlagStripAndAccount() {
+      ppRenderFlagStrip();
+      ppStartCycleFlagButton();
+      window.addEventListener('resize', ppSyncFlagTrackMetrics);
+      let hidden = false;
+      try { hidden = localStorage.getItem(PP_FLAGS_HIDDEN_KEY) === '1'; } catch (_e) {}
+      ppSetFlagStripHidden(hidden);
+
+      const track = document.getElementById('pp-flag-track');
+      if (track) {
+        track.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-pp-lang]');
+          if (!btn) return;
+          const lang = btn.getAttribute('data-pp-lang');
+          ppApplyGoogleTranslateLang(lang);
+        });
+      }
+
+      const closeBtn = document.getElementById('pp-close-flags-btn');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', () => ppSetFlagStripHidden(true));
+      }
+
+      const reopenBtn = document.getElementById('pp-reopen-flags-btn');
+      if (reopenBtn) {
+        reopenBtn.addEventListener('click', () => ppSetFlagStripHidden(false));
+      }
+
+      // Optionaler dezenter Konto-Hinweis aus localStorage (fflw_my_account_v1)
+      const hintBox = document.getElementById('pp-account-hint');
+      const hintText = document.getElementById('pp-account-hint-text');
+      try {
+        const raw = localStorage.getItem('fflw_my_account_v1');
+        if (raw && hintBox && hintText) {
+          const acc = JSON.parse(raw);
+          const name = (acc && (acc.name || acc.displayName || acc.userName)) || '';
+          const country = (acc && (acc.country || acc.origin || acc.homeCountry)) || '';
+          if (name || country) {
+            hintText.textContent = name
+              ? `Angemeldetes Konto erkannt: ${name}${country ? ' (' + country + ')' : ''}.`
+              : `Konto-Profil erkannt (${country}).`;
+            hintBox.classList.remove('hidden');
+          }
+        }
+      } catch (_e) {}
+
+      // Google Translate script lazy einbinden
+      if (!document.getElementById('pp-gt-host')) {
+        const gtHost = document.createElement('div');
+        gtHost.id = 'pp-gt-host';
+        gtHost.className = 'hidden';
+        gtHost.innerHTML = '<div id="google_translate_element"></div>';
+        document.body.appendChild(gtHost);
+      }
+      window.googleTranslateElementInit = function () {
+        try {
+          new window.google.translate.TranslateElement({
+            pageLanguage: 'de',
+            autoDisplay: false
+          }, 'google_translate_element');
+          const savedLang = ppReadGoogTransLang();
+          if (savedLang && savedLang !== 'de') {
+            setTimeout(() => ppApplyGoogleTranslateLang(savedLang), 150);
+          }
+        } catch (_e) {}
+      };
+      if (!document.querySelector('script[src*="translate.google.com/translate_a/element.js"]')) {
+        const s = document.createElement('script');
+        s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+        s.async = true;
+        document.body.appendChild(s);
+      }
+    }
+
+    /* =====================================================================
+       KARTENRÜCKSEITE (PONTO PRONTO LOGO)
+       ===================================================================== */
+    const CARD_BACK_LOGO_SRC = 'PP-Rückseite-mitLogo.png';
+
+    function getCardBackHTML() {
+      return `
+        <div class="pp-card-back" aria-hidden="true">
+          <img
+            src="${CARD_BACK_LOGO_SRC}"
+            alt=""
+            class="pp-card-back-img"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       AKTIONSKARTEN-DEFINITION (PONTO PRONTO – 6 AKTIONSTYPEN)
+       ===================================================================== */
+    const ACTION_CARD_TYPES = [
+      {
+        id: 'challenge',
+        symbol: '⚡',
+        title: 'Challenge',
+        shortLabel: 'Challenge',
+        description: 'Blitz-Challenge: Wer zuerst das passende Wort oder die Erklärung nennt, gewinnt das Paar!'
+      },
+      {
+        id: 'steal',
+        symbol: '🏴‍☠️',
+        title: 'Paar klauen',
+        shortLabel: 'Paar klauen',
+        description: 'Du darfst ein bereits gesammeltes Paar von einer Mitspieler:in stehlen!'
+      },
+      {
+        id: 'bonus_turn',
+        symbol: '🔄',
+        title: 'Nochmal dran',
+        shortLabel: 'Nochmal dran',
+        description: 'Extra-Zug: Du bist direkt noch einmal an der Reihe!'
+      },
+      {
+        id: 'swap_cards',
+        symbol: '🔀',
+        title: 'Karten tauschen',
+        shortLabel: 'Karten tauschen',
+        description: 'Tausche zwei beliebige verdeckte Karten auf dem Spielfeld miteinander!'
+      },
+      {
+        id: 'skip_next',
+        symbol: '⏭️',
+        title: 'Nächster aussetzen',
+        shortLabel: 'Aussetzen',
+        description: 'Die nächste Person setzt einen Zug aus!'
+      },
+      {
+        id: 'lucky_pair',
+        symbol: '🎁',
+        title: 'Glückspaar',
+        shortLabel: 'Glückspaar',
+        description: 'Glückstreffer: Deck ein Paar auf und sichere es dir sofort!'
+      }
+    ];
+
+    /* =====================================================================
+       THEMEN-DATENBANK (KULTUR-MEMORY + SPRICHWÖRTER)
+       ===================================================================== */
+    const INITIAL_THEMES = {
+      alltag_wohnung: {
+        name: 'Alltag & Wohnung',
+        description: 'Wichtige Wörter rund um Zuhause, Zimmer und Alltagshandlungen.',
+        pairs: [
+          { id: 'aw_1', label: 'Schlüssel', symbol: '🔑', info: 'Öffnet Haus- und Wohnungstüren – im Alltag immer griffbereit.' },
+          { id: 'aw_2', label: 'Kühlschrank', symbol: '🧊', info: 'Hält Lebensmittel kühl und frisch.' },
+          { id: 'aw_3', label: 'Waschmaschine', symbol: '🧺', info: 'Wäscht Kleidung automatisch mit Wasser und Waschmittel.' },
+          { id: 'aw_4', label: 'Steckdose', symbol: '🔌', info: 'Liefert Strom für Haushaltsgeräte und Ladegeräte.' },
+          { id: 'aw_5', label: 'Fenster', symbol: '🪟', info: 'Lässt Tageslicht herein und ermöglicht Stoßlüften.' },
+          { id: 'aw_6', label: 'Bett', symbol: '🛏️', info: 'Ort für Erholung und Schlaf.' },
+          { id: 'aw_7', label: 'Tisch', symbol: '🍽️', info: 'Gemeinsamer Platz zum Essen, Lernen und Zusammensitzen.' },
+          { id: 'aw_8', label: 'Stuhl', symbol: '🪑', info: 'Sitzgelegenheit am Tisch oder Schreibtisch.' },
+          { id: 'aw_9', label: 'Lampe', symbol: '💡', info: 'Spendet Licht in dunklen Räumen oder am Abend.' },
+          { id: 'aw_10', label: 'Besen', symbol: '🧹', info: 'Zum Kehren von Böden und Terrassen.' },
+          { id: 'aw_11', label: 'Mülleimer', symbol: '🗑️', info: 'Für Abfall – Mülltrennung hilft beim Recycling.' },
+          { id: 'aw_12', label: 'Briefkasten', symbol: '✉️', info: 'Hier landet Post und wichtige Nachrichten.' },
+          { id: 'aw_13', label: 'Spiegel', symbol: '🪞', info: 'Wirft das Licht zurück – praktisch im Flur oder Bad.' },
+          { id: 'aw_14', label: 'Handtuch', symbol: ' towel', symbolImg: '', info: 'Zum Abtrocknen nach dem Händewaschen oder Duschen.' },
+          { id: 'aw_15', label: 'Wecker', symbol: '⏰', info: 'Hilft beim pünktlichen Aufstehen am Morgen.' },
+          { id: 'aw_16', label: 'Sofa', symbol: '🛋️', info: 'Bequeme Sitzgelegenheit zum Ausruhen.' },
+          { id: 'aw_17', label: 'Herd', symbol: '🍳', info: 'Kochstelle mit Platten oder Backofen.' },
+          { id: 'aw_18', label: 'Topf', symbol: '🍲', info: 'Gefäß zum Kochen von Suppen, Nudeln oder Gemüse.' },
+          { id: 'aw_19', label: 'Tasse', symbol: '☕', info: 'Für Kaffee, Tee oder warme Getränke.' },
+          { id: 'aw_20', label: 'Balkon', symbol: '🌿', info: 'Kleiner Freisitz an der Wohnung mit frischer Luft.' },
+          { id: 'aw_21', label: 'Tür', symbol: '🚪', info: 'Trennt Räume und führt nach draußen oder drinnen.' },
+          { id: 'aw_22', label: 'Kissen', symbol: '☁️', info: 'Weiche Unterlage für Kopf oder Rücken.' },
+          { id: 'aw_23', label: 'Decke', symbol: ' blanket', info: 'Wärmt beim Schlafen oder auf dem Sofa.' },
+          { id: 'aw_24', label: 'Wasserhahn', symbol: '🚰', info: 'Regelt den Wasserfluss an Waschbecken und Spüle.' },
+          { id: 'aw_25', label: 'Heizung', symbol: '🌡️', info: 'Erwärmt Räume in der kühlen Jahreszeit.' },
+          { id: 'aw_26', label: 'Schrank', symbol: '🗄️', info: 'Bietet Stauraum für Kleidung und Dinge.' },
+          { id: 'aw_27', label: 'Uhr', symbol: '🕰️', info: 'Zeigt die aktuelle Uhrzeit an.' },
+          { id: 'aw_28', label: 'Teppich', symbol: '🧶', info: 'Bodenbelag für Wärme und gemütliche Akustik.' },
+          { id: 'aw_29', label: 'Regenschirm', symbol: '☂️', info: 'Schützt bei Regen auf dem Weg nach draußen.' },
+          { id: 'aw_30', label: 'Klingel', symbol: '🔔', info: 'Kündigt Besuch an der Haus- oder Wohnungstür an.' }
+        ]
+      },
+      energiesparen: {
+        name: 'Energiesparen',
+        description: 'Praktische Alltagstipps und Begriffe rund um Strom, Wärme und Ressourcenschonung.',
+        pairs: [
+          { id: 'es_1', label: 'Stoßlüften', symbol: '🌬️', info: 'Fenster kurz weit öffnen statt dauerhaft kippen – spart Heizenergie.' },
+          { id: 'es_2', label: 'LED-Lampe', symbol: '💡', info: 'Verbraucht deutlich weniger Strom als alte Glühbirnen.' },
+          { id: 'es_3', label: 'Standby aus', symbol: '🔌', info: 'Geräte ganz ausschalten oder Steckerleiste nutzen.' },
+          { id: 'es_4', label: 'Deckel drauf', symbol: '🍲', info: 'Mit Deckel kocht Wasser schneller und spart Energie.' },
+          { id: 'es_5', label: 'Heizung drosseln', symbol: '🌡️', info: 'Schon 1 °C weniger spart spürbar Heizkosten.' },
+          { id: 'es_6', label: 'Volle Maschine', symbol: '🧺', info: 'Wasch- und Spülmaschine erst starten, wenn sie voll sind.' },
+          { id: 'es_7', label: 'Kurz duschen', symbol: '🚿', info: 'Spart Warmwasser und Energie im Bad.' },
+          { id: 'es_8', label: 'Tageslicht nutzen', symbol: '☀️', info: 'Tagsüber Rollos hoch und Licht auslassen.' },
+          { id: 'es_9', label: 'Dämmung', symbol: '🏠', info: 'Hält Wärme im Haus und Kälte draußen.' },
+          { id: 'es_10', label: 'ÖPNV & Rad', symbol: '🚲', info: 'Kurze Wege zu Fuß oder mit dem Rad spart Kraftstoff.' },
+          { id: 'es_11', label: 'Kühlschrank-Tür', symbol: '🧊', info: 'Nicht lange offen stehen lassen, damit keine Kälte entweicht.' },
+          { id: 'es_12', label: 'Eco-Programm', symbol: '🌱', info: 'Läuft oft länger, verbraucht aber insgesamt weniger Strom.' },
+          { id: 'es_13', label: 'Heizkörper frei', symbol: '🛋️', info: 'Kein Sofa oder Vorhang direkt vor den Heizkörper stellen.' },
+          { id: 'es_14', label: 'Wasserkocher', symbol: '⚡', info: 'Erhitzt kleine Wassermengen sparsamer als der Herd.' },
+          { id: 'es_15', label: 'Solarstrom', symbol: '🔆', info: 'Erneuerbare Energie aus Sonnenlicht.' },
+          { id: 'es_16', label: 'Wärmepumpe', symbol: '♻️', info: 'Nutzt Umweltwärme effizient zum Heizen.' },
+          { id: 'es_17', label: '30 Grad waschen', symbol: '👕', info: 'Für normal verschmutzte Kleidung oft völlig ausreichend.' },
+          { id: 'es_18', label: 'Rollläden abends', symbol: '🌙', info: 'Abends schließen hilft, Wärme in den Räumen zu halten.' },
+          { id: 'es_19', label: 'Reparieren statt neu', symbol: '🛠️', info: 'Schont Rohstoffe und vermeidet Elektroschrott.' },
+          { id: 'es_20', label: 'Regional kaufen', symbol: '🥕', info: 'Kurze Transportwege sparen Energie und CO₂.' },
+          { id: 'es_21', label: 'Nachtabsenkung', symbol: '🛌', info: 'Nachts die Raumtemperatur maßvoll absenken.' },
+          { id: 'es_22', label: 'Dichtungen prüfen', symbol: '🪟', info: 'Dichte Fenster und Türen verhindern Zugluft.' },
+          { id: 'es_23', label: 'Akku laden', symbol: '🔋', info: 'Ladegerät nach dem Laden aus der Steckdose ziehen.' },
+          { id: 'es_24', label: 'Regenwasser', symbol: '🌧️', info: 'Zum Gießen von Pflanzen nutzen statt Leitungswasser.' },
+          { id: 'es_25', label: 'Schatten nutzen', symbol: '🌳', info: 'Im Sommer verschatten statt Klimaanlage laufen lassen.' },
+          { id: 'es_26', label: 'Energieberatung', symbol: '📋', info: 'Hilft, persönliche Sparpotenziale im Haushalt zu finden.' },
+          { id: 'es_27', label: 'Zählerstand lesen', symbol: '🔢', info: 'Hilft, den eigenen Verbrauch im Blick zu behalten.' },
+          { id: 'es_28', label: 'Wärme teilen', symbol: '🤝', info: 'Gemeinsam kochen oder Räume sinnvoll nutzen.' },
+          { id: 'es_29', label: 'Papier sparen', symbol: '📄', info: 'Beidseitig drucken oder digital lesen.' },
+          { id: 'es_30', label: 'Bewusst heizen', symbol: '🔥', info: 'Nur die Räume heizen, die auch genutzt werden.' }
+        ]
+      },
+      sprichwoerter: {
+        name: 'Sprichwörter & Redensarten',
+        description: 'Bekannte Sprichwörter – in der Großkarte lässt sich Teil 1 und Teil 2 gemeinsam lesen.',
+        pairs: [
+          {
+            id: 'sp_1',
+            label: 'Morgenstund',
+            partA: 'Morgenstund',
+            partB: 'hat Gold im Mund.',
+            symbol: '🌅',
+            info: 'Wer früh aufsteht, hat mehr vom Tag und erledigt manches leichter.'
+          },
+          {
+            id: 'sp_2',
+            label: 'Übung macht',
+            partA: 'Übung macht',
+            partB: 'den Meister.',
+            symbol: '🎯',
+            info: 'Durch regelmäßiges Wiederholen wird man immer sicherer und besser.'
+          },
+          {
+            id: 'sp_3',
+            label: 'Viele Köche',
+            partA: 'Viele Köche',
+            partB: 'verderben den Brei.',
+            symbol: '🍲',
+            info: 'Wenn zu viele gleichzeitig mitreden oder entscheiden, wird es unübersichtlich.'
+          },
+          {
+            id: 'sp_4',
+            label: 'Wer zuerst kommt,',
+            partA: 'Wer zuerst kommt,',
+            partB: 'mahlt zuerst.',
+            symbol: '⏳',
+            info: 'Wer früh da ist, kommt oft zuerst dran.'
+          },
+          {
+            id: 'sp_5',
+            label: 'Ende gut,',
+            partA: 'Ende gut,',
+            partB: 'alles gut.',
+            symbol: '✨',
+            info: 'Wenn etwas trotz Schwierigkeiten gut ausgeht, zählt das positive Ergebnis.'
+          },
+          {
+            id: 'sp_6',
+            label: 'Gleiches und Gleiches',
+            partA: 'Gleiches und Gleiches',
+            partB: 'gesellt sich gern.',
+            symbol: '🤝',
+            info: 'Menschen mit ähnlichen Interessen oder Gewohnheiten finden oft zusammen.'
+          },
+          {
+            id: 'sp_7',
+            label: 'Kleinvieh macht',
+            partA: 'Kleinvieh macht',
+            partB: 'auch Mist.',
+            symbol: '🧩',
+            info: 'Auch kleine Schritte oder Beträge summieren sich am Ende.'
+          },
+          {
+            id: 'sp_8',
+            label: 'Wo ein Wille ist,',
+            partA: 'Wo ein Wille ist,',
+            partB: 'ist auch ein Weg.',
+            symbol: '🛤️',
+            info: 'Mit Entschlossenheit findet man oft eine Lösung.'
+          },
+          {
+            id: 'sp_9',
+            label: 'Besser spät',
+            partA: 'Besser spät',
+            partB: 'als nie.',
+            symbol: '🕰️',
+            info: 'Auch ein späterer Beginn ist besser als gar nichts zu tun.'
+          },
+          {
+            id: 'sp_10',
+            label: 'Auf Regen folgt',
+            partA: 'Auf Regen folgt',
+            partB: 'Sonnenschein.',
+            symbol: '☀️',
+            info: 'Nach schweren Zeiten kommen oft wieder bessere Tage.'
+          },
+          {
+            id: 'sp_11',
+            label: 'Geteilte Freude ist',
+            partA: 'Geteilte Freude ist',
+            partB: 'doppelte Freude.',
+            symbol: '🎉',
+            info: 'Schöne Erlebnisse wachsen, wenn man sie mit anderen teilt.'
+          },
+          {
+            id: 'sp_12',
+            label: 'Man lernt nie',
+            partA: 'Man lernt nie',
+            partB: 'aus.',
+            symbol: '📚',
+            info: 'In jedem Alter und in jeder Situation gibt es Neues zu entdecken.'
+          },
+          {
+            id: 'sp_13',
+            label: 'Eile mit',
+            partA: 'Eile mit',
+            partB: 'Weile.',
+            symbol: '🐢',
+            info: 'Nicht überstürzt handeln, sondern mit Bedacht vorgehen.'
+          },
+          {
+            id: 'sp_14',
+            label: 'Ein Bild sagt mehr',
+            partA: 'Ein Bild sagt mehr',
+            partB: 'als tausend Worte.',
+            symbol: '🖼️',
+            info: 'Manches lässt sich visuell schneller und anschaulicher verstehen.'
+          },
+          {
+            id: 'sp_15',
+            label: 'Aller Anfang ist',
+            partA: 'Aller Anfang ist',
+            partB: 'schwer.',
+            symbol: '🌱',
+            info: 'Der Einstieg in etwas Neues fällt oft am schwersten.'
+          },
+          {
+            id: 'sp_16',
+            label: 'Gut Ding will',
+            partA: 'Gut Ding will',
+            partB: 'Weile haben.',
+            symbol: '🌿',
+            info: 'Gute Ergebnisse brauchen manchmal Zeit und Geduld.'
+          },
+          {
+            id: 'sp_17',
+            label: 'Nach dem Sturm kommt',
+            partA: 'Nach dem Sturm kommt',
+            partB: 'die Ruhe.',
+            symbol: '🌤️',
+            info: 'Auf Aufregung oder Streit folgt oft wieder Einkehr und Ruhe.'
+          },
+          {
+            id: 'sp_18',
+            label: 'Einigkeit macht',
+            partA: 'Einigkeit macht',
+            partB: 'stark.',
+            symbol: '💪',
+            info: 'Zusammenhalt gibt Gemeinschaften Kraft.'
+          },
+          { id: 'sp_19', label: 'Geduld bringt', partA: 'Geduld bringt', partB: 'Rosen.', symbol: '🌹', info: 'Ausdauer zahlt sich mit der Zeit aus.' },
+          { id: 'sp_20', label: 'Wer fragt,', partA: 'Wer fragt,', partB: 'dem wird geholfen.', symbol: '💬', info: 'Nachfragen hilft weiter und vermeidet Missverständnisse.' },
+          { id: 'sp_21', label: 'Kleine Geschenke erhalten', partA: 'Kleine Geschenke erhalten', partB: 'die Freundschaft.', symbol: '🎁', info: 'Aufmerksamkeiten zeigen Wertschätzung.' },
+          { id: 'sp_22', label: 'Hoffnung stirbt', partA: 'Hoffnung stirbt', partB: 'zuletzt.', symbol: '🕯️', info: 'Zuversicht bleibt selbst in schwierigen Momenten.' },
+          { id: 'sp_23', label: 'Ein offenes Ohr', partA: 'Ein offenes Ohr', partB: 'finden.', symbol: '👂', info: 'Jemanden finden, der aufmerksam zuhört.' },
+          { id: 'sp_24', label: 'Den Nagel auf den Kopf', partA: 'Den Nagel auf den Kopf', partB: 'treffen.', symbol: '🔨', info: 'Genau das Richtige oder den Kern einer Sache treffen.' },
+          { id: 'sp_25', label: 'Auf eigenen Beinen', partA: 'Auf eigenen Beinen', partB: 'stehen.', symbol: '🚶', info: 'Selbstständig und unabhängig sein.' },
+          { id: 'sp_26', label: 'Licht ins Dunkel', partA: 'Licht ins Dunkel', partB: 'bringen.', symbol: '🔦', info: 'Unklarheiten aufklären und verständlich machen.' },
+          { id: 'sp_27', label: 'Gemeinsam statt', partA: 'Gemeinsam statt', partB: 'einsam.', symbol: '👥', info: 'Miteinander gelingt vieles leichter und schöner.' },
+          { id: 'sp_28', label: 'Ruhe bewahren', partA: 'Ruhe bewahren', partB: 'und durchatmen.', symbol: '🧘', info: 'In hektischen Momenten gelassen bleiben.' },
+          { id: 'sp_29', label: 'Worte sind wie Samen,', partA: 'Worte sind wie Samen,', partB: 'sie fallen auf fruchtbaren Boden.', symbol: '🌾', info: 'Freundliche und klare Worte können viel bewirken.' },
+          { id: 'sp_30', label: 'Jeder Tag ist eine', partA: 'Jeder Tag ist eine', partB: 'neue Chance.', symbol: '🌞', info: 'Jeder Morgen bietet einen frischen Neustart.' }
+        ]
+      }
+    };
+
+    /* =====================================================================
+       APP-ZUSTAND & STORAGE-KEYS
+       ===================================================================== */
+    const STORAGE_KEYS = {
+      players: 'pp_v33_players',
+      rememberedNames: 'pp_v33_remembered_names',
+      themeKey: 'pp_v33_theme_key',
+      customThemes: 'pp_v33_custom_themes',
+      gridSize: 'pp_v33_grid_size',
+      actionCount: 'pp_v33_action_count',
+      matchOption: 'pp_v33_match_option',
+      showLabels: 'pp_v33_show_labels',
+      soloMode: 'pp_v33_solo_mode',
+      ttsAuto: 'pp_v33_tts_auto',
+      spotlightFullProverb: 'pp_v33_spotlight_full_proverb',
+      soloTimerOption: 'pp_v33_solo_timer_option',
+      showInfoFooter: 'pp_v33_show_info_footer',
+      previewSeconds: 'pp_v33_preview_seconds',
+      previewCustomSeconds: 'pp_v33_preview_custom_seconds',
+      mpScriptUrl: 'pp_v33_mp_script_url',
+      mpPlayerName: 'pp_v33_mp_player_name',
+      mpRoomCode: 'pp_v33_mp_room_code'
+    };
+
+    let themesData = JSON.parse(JSON.stringify(INITIAL_THEMES));
+    let players = ['Spieler 1', 'Spieler 2'];
+    let rememberedNames = ['Spieler 1', 'Spieler 2'];
+    let currentThemeKey = 'alltag_wohnung';
+    let gridSize = 6;
+    let actionCardCount = 4;
+    let matchOption = 'A';
+    let showLabels = true;
+    let soloMode = false;
+    let ttsAuto = false;
+    let spotlightFullProverb = true;
+    let soloTimerOption = 'silent_result_end';
+    let showInfoFooter = true;
+    let previewSecondsSetting = '0';
+    let previewCustomSeconds = 5;
+
+    let gameState = null;
+    let activeView = 'setup';
+    let returnViewFromGlossary = 'setup';
+    let glossaryEditingId = null;
+    let previewTimerId = null;
+    let previewRemaining = 0;
+
+    let mpState = {
+      enabled: false,
+      isMaster: false,
+      roomCode: '',
+      playerName: '',
+      scriptUrl: '',
+      pollTimerId: null,
+      lastVersion: 0,
+      messages: []
+    };
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const txt = document.getElementById('toast-text');
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function hideToast() {
+      const box = document.getElementById('toast-box');
+      if (box) box.classList.add('hidden');
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderSymbolHTML(symbol, extraClass = '') {
+      const s = String(symbol || '').trim();
+      if (!s) return `<span class="${extraClass}">✨</span>`;
+      if (/^(https?:\/\/|data:image\/|\.?\/?[\w./-]+\.(png|jpe?g|gif|webp|svg))(\?.*)?$/i.test(s)) {
+        return `<img src="${escapeHTML(s)}" alt="" class="symbol-img ${extraClass}" loading="lazy" />`;
+      }
+      return `<span class="${extraClass}">${escapeHTML(s)}</span>`;
+    }
+
+    function loadSettings() {
+      try {
+        const savedPlayers = JSON.parse(localStorage.getItem(STORAGE_KEYS.players) || 'null');
+        if (Array.isArray(savedPlayers) && savedPlayers.length >= 1) {
+          players = savedPlayers.slice(0, 8);
+        }
+        const savedNames = JSON.parse(localStorage.getItem(STORAGE_KEYS.rememberedNames) || 'null');
+        if (Array.isArray(savedNames) && savedNames.length > 0) {
+          rememberedNames = savedNames.slice(0, 20);
+        }
+        const savedCustomThemes = JSON.parse(localStorage.getItem(STORAGE_KEYS.customThemes) || 'null');
+        if (savedCustomThemes && typeof savedCustomThemes === 'object') {
+          Object.keys(savedCustomThemes).forEach((k) => {
+            themesData[k] = savedCustomThemes[k];
+          });
+        }
+        const savedThemeKey = localStorage.getItem(STORAGE_KEYS.themeKey);
+        if (savedThemeKey && themesData[savedThemeKey]) {
+          currentThemeKey = savedThemeKey;
+        }
+        const savedGrid = parseInt(localStorage.getItem(STORAGE_KEYS.gridSize) || '6', 10);
+        if ([5, 6, 7, 8].includes(savedGrid)) gridSize = savedGrid;
+
+        const savedActions = parseInt(localStorage.getItem(STORAGE_KEYS.actionCount) || '4', 10);
+        if (!Number.isNaN(savedActions) && savedActions >= 0) actionCardCount = savedActions;
+
+        const savedMatch = localStorage.getItem(STORAGE_KEYS.matchOption);
+        if (savedMatch === 'A' || savedMatch === 'B') matchOption = savedMatch;
+
+        if (localStorage.getItem(STORAGE_KEYS.showLabels) !== null) {
+          showLabels = localStorage.getItem(STORAGE_KEYS.showLabels) === 'true';
+        }
+        if (localStorage.getItem(STORAGE_KEYS.soloMode) !== null) {
+          soloMode = localStorage.getItem(STORAGE_KEYS.soloMode) === 'true';
+        }
+        if (localStorage.getItem(STORAGE_KEYS.ttsAuto) !== null) {
+          ttsAuto = localStorage.getItem(STORAGE_KEYS.ttsAuto) === 'true';
+        }
+        if (localStorage.getItem(STORAGE_KEYS.spotlightFullProverb) !== null) {
+          spotlightFullProverb = localStorage.getItem(STORAGE_KEYS.spotlightFullProverb) === 'true';
+        }
+        const savedTimerOpt = localStorage.getItem(STORAGE_KEYS.soloTimerOption);
+        if (savedTimerOpt) soloTimerOption = savedTimerOpt;
+
+        if (localStorage.getItem(STORAGE_KEYS.showInfoFooter) !== null) {
+          showInfoFooter = localStorage.getItem(STORAGE_KEYS.showInfoFooter) === 'true';
+        }
+        const savedPreview = localStorage.getItem(STORAGE_KEYS.previewSeconds);
+        if (savedPreview !== null) previewSecondsSetting = savedPreview;
+
+        const savedCustomSec = parseInt(localStorage.getItem(STORAGE_KEYS.previewCustomSeconds) || '5', 10);
+        if (!Number.isNaN(savedCustomSec) && savedCustomSec >= 1 && savedCustomSec <= 60) {
+          previewCustomSeconds = savedCustomSec;
+        }
+
+        const mpUrl = localStorage.getItem(STORAGE_KEYS.mpScriptUrl);
+        if (mpUrl) mpState.scriptUrl = mpUrl;
+        const mpName = localStorage.getItem(STORAGE_KEYS.mpPlayerName);
+        if (mpName) mpState.playerName = mpName;
+        const mpCode = localStorage.getItem(STORAGE_KEYS.mpRoomCode);
+        if (mpCode) mpState.roomCode = mpCode;
+      } catch (_e) {}
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.players, JSON.stringify(players));
+        localStorage.setItem(STORAGE_KEYS.rememberedNames, JSON.stringify(rememberedNames));
+        localStorage.setItem(STORAGE_KEYS.themeKey, currentThemeKey);
+        const customOnly = {};
+        Object.keys(themesData).forEach((k) => {
+          if (!INITIAL_THEMES[k]) {
+            customOnly[k] = themesData[k];
+          } else if (themesData[k].name !== INITIAL_THEMES[k].name || themesData[k].pairs.length !== INITIAL_THEMES[k].pairs.length) {
+            customOnly[k] = themesData[k];
+          }
+        });
+        localStorage.setItem(STORAGE_KEYS.customThemes, JSON.stringify(customOnly));
+        localStorage.setItem(STORAGE_KEYS.gridSize, String(gridSize));
+        localStorage.setItem(STORAGE_KEYS.actionCount, String(actionCardCount));
+        localStorage.setItem(STORAGE_KEYS.matchOption, matchOption);
+        localStorage.setItem(STORAGE_KEYS.showLabels, String(showLabels));
+        localStorage.setItem(STORAGE_KEYS.soloMode, String(soloMode));
+        localStorage.setItem(STORAGE_KEYS.ttsAuto, String(ttsAuto));
+        localStorage.setItem(STORAGE_KEYS.spotlightFullProverb, String(spotlightFullProverb));
+        localStorage.setItem(STORAGE_KEYS.soloTimerOption, soloTimerOption);
+        localStorage.setItem(STORAGE_KEYS.showInfoFooter, String(showInfoFooter));
+        localStorage.setItem(STORAGE_KEYS.previewSeconds, String(previewSecondsSetting));
+        localStorage.setItem(STORAGE_KEYS.previewCustomSeconds, String(previewCustomSeconds));
+      } catch (_e) {}
+    }
+
+    function getPlayableSlotsForGrid(size) {
+      const total = size * size;
+      return total >= 5 ? total - 4 : total;
+    }
+
+    function getMaxEvenActionCardsForGrid(size) {
+      const slots = getPlayableSlotsForGrid(size);
+      const maxEven = slots % 2 === 0 ? slots - 2 : slots - 1;
+      return Math.max(0, Math.min(12, maxEven));
+    }
+
+    function updateActionCountOptions() {
+      const sel = document.getElementById('action-count-select');
+      const note = document.getElementById('action-cards-preview-note');
+      if (!sel) return;
+      const maxEven = getMaxEvenActionCardsForGrid(gridSize);
+      if (actionCardCount > maxEven) actionCardCount = Math.min(4, maxEven);
+      if (actionCardCount % 2 !== 0) actionCardCount = Math.max(0, actionCardCount - 1);
+
+      const opts = [];
+      for (let i = 0; i <= maxEven; i += 2) {
+        opts.push(`<option value="${i}" ${i === actionCardCount ? 'selected' : ''}>${i} Aktionskarten</option>`);
+      }
+      sel.innerHTML = opts.join('');
+
+      const slots = getPlayableSlotsForGrid(gridSize);
+      const pairsCount = Math.max(1, Math.floor((slots - actionCardCount) / 2));
+      if (note) {
+        note.textContent = `Ergibt ${pairsCount} Motivpaare + ${actionCardCount} Aktionskarten auf ${slots} Spielfeldern.`;
+      }
+    }
+
+    function updateStatsStrip() {
+      const strip = document.getElementById('setup-stats-strip');
+      if (!strip) return;
+      const slots = getPlayableSlotsForGrid(gridSize);
+      const pairsCount = Math.max(1, Math.floor((slots - actionCardCount) / 2));
+      const theme = themesData[currentThemeKey] || Object.values(themesData)[0];
+      const availablePairs = theme ? theme.pairs.length : 0;
+      strip.innerHTML = `
+        <div class="stat-box">
+          <div class="stat-label">Spielbare Felder</div>
+          <div class="stat-value">${slots}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Paare im Spiel</div>
+          <div class="stat-value">${pairsCount}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Paare im Thema</div>
+          <div class="stat-value">${availablePairs}</div>
+        </div>
+      `;
+    }
+
+    function renderPlayersSetup() {
+      const list = document.getElementById('setup-players-list');
+      const countLbl = document.getElementById('players-count-label');
+      const datalist = document.getElementById('remembered-names-list');
+      const chips = document.getElementById('remembered-chips');
+
+      if (countLbl) {
+        countLbl.textContent = soloMode ? 'Solo-Modus' : `${players.length} Spieler:innen`;
+      }
+      if (datalist) {
+        datalist.innerHTML = rememberedNames.map((n) => `<option value="${escapeHTML(n)}"></option>`).join('');
+      }
+      if (chips) {
+        chips.innerHTML = rememberedNames.map((n) => (
+          `<button type="button" class="chip-btn" data-quick-name="${escapeHTML(n)}">+ ${escapeHTML(n)}</button>`
+        )).join('');
+      }
+      if (!list) return;
+
+      list.innerHTML = players.map((name, idx) => `
+        <li class="player-item">
+          <div class="player-item-left">
+            <span class="player-order-num">${idx + 1}</span>
+            <span class="player-item-name">${escapeHTML(name)}</span>
+          </div>
+          <div class="player-item-controls">
+            <button type="button" class="btn" style="padding: 4px 8px; font-size: 0.78rem;" data-move-player="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''}>↑</button>
+            <button type="button" class="btn" style="padding: 4px 8px; font-size: 0.78rem;" data-move-player="${idx}" data-dir="1" ${idx === players.length - 1 ? 'disabled' : ''}>↓</button>
+            <button type="button" class="btn btn-danger-soft" data-remove-player="${idx}" ${players.length <= 1 ? 'disabled' : ''}>✕</button>
+          </div>
+        </li>
+      `).join('');
+    }
+
+    function renderThemesSetup() {
+      const sel = document.getElementById('theme-select');
+      const descBox = document.getElementById('theme-description-box');
+      const editInput = document.getElementById('theme-name-edit-input');
+      const keys = Object.keys(themesData);
+      if (!themesData[currentThemeKey] && keys.length > 0) {
+        currentThemeKey = keys[0];
+      }
+      const theme = themesData[currentThemeKey];
+
+      if (sel) {
+        sel.innerHTML = keys.map((k) => (
+          `<option value="${escapeHTML(k)}" ${k === currentThemeKey ? 'selected' : ''}>${escapeHTML(themesData[k].name)} (${themesData[k].pairs.length} Paare)</option>`
+        )).join('');
+      }
+      if (descBox && theme) {
+        descBox.innerHTML = `<strong>${escapeHTML(theme.name)}:</strong> ${escapeHTML(theme.description || '')} (${theme.pairs.length} Begriffspaare verfügbar)`;
+      }
+      if (editInput && theme) {
+        editInput.value = theme.name;
+      }
+      updateStatsStrip();
+    }
+
+    function syncSetupUI() {
+      renderPlayersSetup();
+      renderThemesSetup();
+      updateActionCountOptions();
+
+      const matchSel = document.getElementById('match-option-select');
+      if (matchSel) matchSel.value = matchOption;
+
+      const gridSel = document.getElementById('grid-size-select');
+      if (gridSel) gridSel.value = String(gridSize);
+
+      const lblChk = document.getElementById('opt-show-labels');
+      if (lblChk) lblChk.checked = showLabels;
+
+      const soloChk = document.getElementById('opt-solo-mode');
+      if (soloChk) soloChk.checked = soloMode;
+
+      const ttsChk = document.getElementById('opt-tts-auto');
+      if (ttsChk) ttsChk.checked = ttsAuto;
+
+      const spotChk = document.getElementById('opt-spotlight-full-proverb');
+      if (spotChk) spotChk.checked = spotlightFullProverb;
+
+      const timerSel = document.getElementById('solo-timer-option-select');
+      if (timerSel) timerSel.value = soloTimerOption;
+
+      const footerChk = document.getElementById('opt-show-info-footer');
+      if (footerChk) footerChk.checked = showInfoFooter;
+
+      const prevSel = document.getElementById('preview-seconds-select');
+      const customWrap = document.getElementById('preview-custom-wrap');
+      const customInp = document.getElementById('preview-custom-input');
+      if (prevSel) prevSel.value = previewSecondsSetting;
+      if (customWrap) customWrap.classList.toggle('hidden', previewSecondsSetting !== 'custom');
+      if (customInp) customInp.value = String(previewCustomSeconds);
+
+      const mpUrlInp = document.getElementById('mp-script-url');
+      const mpNameInp = document.getElementById('mp-player-name');
+      const mpCodeInp = document.getElementById('mp-room-code');
+      if (mpUrlInp && mpState.scriptUrl) mpUrlInp.value = mpState.scriptUrl;
+      if (mpNameInp && mpState.playerName) mpNameInp.value = mpState.playerName;
+      if (mpCodeInp && mpState.roomCode) mpState.roomCode = mpState.roomCode;
+
+      const resumeBtn = document.getElementById('resumeGameBtn');
+      if (resumeBtn) resumeBtn.classList.toggle('hidden', !gameState);
+
+      const backHTML = getCardBackHTML();
+      ['setup-back-preview', 'game-back-mini', 'glossary-back-mini'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = backHTML;
+      });
+    }
+
+    function setActiveView(viewName) {
+      activeView = viewName;
+      const setupEl = document.getElementById('setup');
+      const gameEl = document.getElementById('game');
+      const glossaryEl = document.getElementById('glossary');
+      if (setupEl) setupEl.classList.toggle('hidden', viewName !== 'setup');
+      if (gameEl) gameEl.classList.toggle('hidden', viewName !== 'game');
+      if (glossaryEl) glossaryEl.classList.toggle('hidden', viewName !== 'glossary');
+
+      if (viewName === 'setup') {
+        syncSetupUI();
+      } else if (viewName === 'game') {
+        renderGameBoard();
+      } else if (viewName === 'glossary') {
+        renderGlossary();
+      }
+      ppTriggerTranslateRefresh();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =====================================================================
+       SPIELLOGIK & RENDERN
+       ===================================================================== */
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildDeck() {
+      const theme = themesData[currentThemeKey] || Object.values(themesData)[0];
+      const availablePairs = shuffleArray(theme.pairs || []);
+      const slots = getPlayableSlotsForGrid(gridSize);
+      const neededPairs = Math.max(1, Math.floor((slots - actionCardCount) / 2));
+      const chosenPairs = availablePairs.slice(0, neededPairs);
+
+      const cards = [];
+      chosenPairs.forEach((p, idx) => {
+        const cardData = {
+          uid: `pair_${idx}`,
+          pairId: p.id || `p_${idx}`,
+          isAction: false,
+          label: p.label,
+          partA: p.partA || '',
+          partB: p.partB || '',
+          symbol: p.symbol || '✨',
+          info: p.info || '',
+          example: p.example || '',
+          flipped: false,
+          matched: false,
+          removed: false
+        };
+        cards.push({ ...cardData, cardId: `c_${idx}_a` });
+        cards.push({ ...cardData, cardId: `c_${idx}_b` });
+      });
+
+      for (let a = 0; a < actionCardCount; a++) {
+        const typeObj = ACTION_CARD_TYPES[a % ACTION_CARD_TYPES.length];
+        cards.push({
+          cardId: `act_${a}`,
+          uid: `act_${a}`,
+          pairId: `act_pair_${a}`,
+          isAction: true,
+          actionType: typeObj.id,
+          label: typeObj.shortLabel,
+          title: typeObj.title,
+          symbol: typeObj.symbol,
+          info: typeObj.description,
+          flipped: false,
+          matched: false,
+          removed: false
+        });
+      }
+
+      return shuffleArray(cards);
+    }
+
+    function startNewGame() {
+      clearPreviewTimer();
+      const activePlayers = soloMode
+        ? [players[0] || 'Solo-Spieler:in']
+        : (players.length >= 1 ? players.slice() : ['Spieler 1', 'Spieler 2']);
+
+      const theme = themesData[currentThemeKey] || Object.values(themesData)[0];
+      const deck = buildDeck();
+
+      gameState = {
+        themeKey: currentThemeKey,
+        themeName: theme ? theme.name : 'Thema',
+        gridSize,
+        matchOption,
+        showLabels,
+        soloMode,
+        spotlightFullProverb,
+        soloTimerOption,
+        players: activePlayers.map((name, idx) => ({
+          id: idx,
+          name,
+          pairs: [],
+          actionCount: 0,
+          skipNext: false
+        })),
+        currentPlayerIndex: 0,
+        cards: deck,
+        selectedIndices: [],
+        locked: false,
+        spotlightCard: null,
+        spotlightShowExplanation: false,
+        challengeActive: false,
+        challengeWinnerIndex: null,
+        startedAt: Date.now(),
+        elapsedSeconds: 0,
+        matchedCount: 0,
+        finished: false
+      };
+
+      setActiveView('game');
+      beginPreviewIfConfigured();
+    }
+
+    function clearPreviewTimer() {
+      if (previewTimerId) {
+        clearInterval(previewTimerId);
+        previewTimerId = null;
+      }
+      const banner = document.getElementById('preview-banner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function finishPreviewEarly() {
+      clearPreviewTimer();
+      if (!gameState) return;
+      gameState.cards.forEach((c) => {
+        if (!c.matched && !c.removed) c.flipped = false;
+      });
+      gameState.locked = false;
+      renderGameBoard();
+    }
+
+    function beginPreviewIfConfigured() {
+      if (!gameState) return;
+      if (previewSecondsSetting === '0') return;
+
+      gameState.cards.forEach((c) => {
+        if (!c.removed) c.flipped = true;
+      });
+      gameState.locked = true;
+      renderGameBoard();
+
+      const banner = document.getElementById('preview-banner');
+      const txt = document.getElementById('preview-countdown-text');
+      if (banner) banner.classList.remove('hidden');
+
+      if (previewSecondsSetting === 'until_dblclick') {
+        if (txt) txt.textContent = 'Vorschau aktiv: Doppelklick auf eine Karte oder „Vorschau beenden“ klicken.';
+        return;
+      }
+
+      const sec = previewSecondsSetting === 'custom'
+        ? Math.max(1, Math.min(60, previewCustomSeconds))
+        : Math.max(1, parseInt(previewSecondsSetting, 10) || 5);
+
+      previewRemaining = sec;
+      if (txt) txt.textContent = `Vorschau endet in ${previewRemaining} Sekunden…`;
+
+      previewTimerId = setInterval(() => {
+        previewRemaining -= 1;
+        if (previewRemaining <= 0) {
+          finishPreviewEarly();
+        } else if (txt) {
+          txt.textContent = `Vorschau endet in ${previewRemaining} Sekunden…`;
+        }
+      }, 1000);
+    }
+
+    function speakTextGerman(text) {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(String(text || ''));
+        u.lang = 'de-DE';
+        window.speechSynthesis.speak(u);
+      } catch (_e) {}
+    }
+
+    function stopSpeech() {
+      try {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      } catch (_e) {}
+    }
+
+    function advanceTurn() {
+      if (!gameState || gameState.soloMode) return;
+      const count = gameState.players.length;
+      if (count <= 1) return;
+      let nextIdx = (gameState.currentPlayerIndex + 1) % count;
+      if (gameState.players[nextIdx] && gameState.players[nextIdx].skipNext) {
+        gameState.players[nextIdx].skipNext = false;
+        showToast(`${gameState.players[nextIdx].name} setzt diesen Zug aus.`);
+        nextIdx = (nextIdx + 1) % count;
+      }
+      gameState.currentPlayerIndex = nextIdx;
+    }
+
+    function checkGameFinished() {
+      if (!gameState) return;
+      const remainingPairs = gameState.cards.filter((c) => !c.isAction && !c.matched && !c.removed).length;
+      if (remainingPairs === 0) {
+        gameState.finished = true;
+        gameState.elapsedSeconds = Math.max(1, Math.round((Date.now() - gameState.startedAt) / 1000));
+        const sorted = gameState.players.slice().sort((a, b) => b.pairs.length - a.pairs.length);
+        const leader = sorted[0];
+        const footer = document.getElementById('card-info-footer');
+        if (footer) {
+          if (gameState.soloMode) {
+            const avg = gameState.matchedCount > 0 ? (gameState.elapsedSeconds / gameState.matchedCount).toFixed(1) : '–';
+            const tempoText = gameState.soloTimerOption === 'off_result_end'
+              ? ''
+              : ` • Zeit: ${gameState.elapsedSeconds}s (${avg}s / Paar)`;
+            footer.innerHTML = `<strong>🎉 Partie beendet!</strong> Du hast alle Paare gefunden${tempoText}.`;
+          } else {
+            footer.innerHTML = `<strong>🎉 Partie beendet!</strong> Führend: ${escapeHTML(leader.name)} mit ${leader.pairs.length} Paar(en).`;
+          }
+        }
+      }
+    }
+
+    function handleCardClick(idx) {
+      if (!gameState || gameState.locked || gameState.finished) return;
+      const card = gameState.cards[idx];
+      if (!card || card.removed || card.flipped || card.matched) return;
+
+      card.flipped = true;
+      gameState.spotlightCard = card;
+      gameState.spotlightShowExplanation = false;
+
+      if (gameState.soloMode && ttsAuto && !card.isAction) {
+        speakTextGerman(card.partA && card.partB ? `${card.partA} ${card.partB}` : card.label);
+      }
+
+      if (card.isAction) {
+        const currentP = gameState.players[gameState.currentPlayerIndex];
+        if (currentP) currentP.actionCount += 1;
+        card.matched = true;
+        const footer = document.getElementById('card-info-footer');
+        if (footer) {
+          footer.innerHTML = `<strong>${escapeHTML(card.symbol)} ${escapeHTML(card.title || card.label)}:</strong> ${escapeHTML(card.info)}`;
+        }
+        if (card.actionType === 'challenge') {
+          gameState.challengeActive = true;
+          gameState.locked = true;
+          renderGameBoard();
+          return;
+        }
+        if (card.actionType === 'skip_next' && !gameState.soloMode && gameState.players.length > 1) {
+          const nextIdx = (gameState.currentPlayerIndex + 1) % gameState.players.length;
+          gameState.players[nextIdx].skipNext = true;
+        }
+        if (card.actionType === 'bonus_turn') {
+          renderGameBoard();
+          return;
+        }
+        advanceTurn();
+        renderGameBoard();
+        return;
+      }
+
+      gameState.selectedIndices.push(idx);
+      if (gameState.selectedIndices.length === 1) {
+        renderGameBoard();
+        return;
+      }
+
+      const [firstIdx, secondIdx] = gameState.selectedIndices;
+      const firstCard = gameState.cards[firstIdx];
+      const secondCard = gameState.cards[secondIdx];
+      gameState.selectedIndices = [];
+      gameState.locked = true;
+      renderGameBoard();
+
+      const isMatch = firstCard && secondCard && firstCard.pairId === secondCard.pairId;
+      setTimeout(() => {
+        if (!gameState) return;
+        if (isMatch) {
+          firstCard.matched = true;
+          secondCard.matched = true;
+          gameState.matchedCount += 1;
+          const p = gameState.players[gameState.currentPlayerIndex];
+          if (p) p.pairs.push(firstCard.pairId);
+          if (gameState.matchOption === 'B') {
+            firstCard.removed = true;
+            secondCard.removed = true;
+          }
+          checkGameFinished();
+        } else {
+          firstCard.flipped = false;
+          secondCard.flipped = false;
+          advanceTurn();
+        }
+        gameState.locked = false;
+        renderGameBoard();
+      }, isMatch ? 360 : 850);
+    }
+
+    function handleCardDoubleClick(idx) {
+      if (!gameState) return;
+      if (previewSecondsSetting === 'until_dblclick' && gameState.locked) {
+        finishPreviewEarly();
+        return;
+      }
+      const card = gameState.cards[idx];
+      if (card && !card.removed) {
+        card.flipped = true;
+        gameState.spotlightCard = card;
+        gameState.spotlightShowExplanation = true;
+        renderGameBoard();
+      }
+    }
+
+    function renderCenterSpotlightHTML() {
+      const card = gameState && gameState.spotlightCard;
+      if (!card) {
+        return `<div class="center-spotlight-card center-spotlight-empty">Aufgedeckte Karte erscheint hier groß</div>`;
+      }
+      const actionCls = card.isAction ? ' is-action-spotlight' : '';
+      let innerBody = '';
+      if (gameState.spotlightShowExplanation) {
+        innerBody = `
+          <div class="center-spotlight-explanation-slide">
+            <div class="center-spotlight-explanation-heading">${escapeHTML(card.label || card.title || '')}</div>
+            <div class="center-spotlight-explanation-text">${escapeHTML(card.info || 'Keine zusätzliche Erklärung hinterlegt.')}</div>
+          </div>
+        `;
+      } else if (!card.isAction && gameState.spotlightFullProverb && card.partA && card.partB) {
+        innerBody = `
+          <div class="center-spotlight-proverb-part">${escapeHTML(card.partA)}</div>
+          <div class="center-spotlight-symbol">${renderSymbolHTML(card.symbol)}</div>
+          <div class="center-spotlight-proverb-part is-part-b">${escapeHTML(card.partB)}</div>
+        `;
+      } else {
+        innerBody = `
+          <div class="center-spotlight-symbol">${renderSymbolHTML(card.symbol)}</div>
+          <div class="center-spotlight-label">${escapeHTML(card.label || card.title || '')}</div>
+        `;
+      }
+
+      const infoActiveCls = gameState.spotlightShowExplanation ? ' is-active' : '';
+      return `
+        <div id="center-spotlight-card" class="center-spotlight-card center-spotlight-interactive${actionCls}" title="Klicken für Erklärung">
+          <div class="center-spotlight-content">${innerBody}</div>
+          <button type="button" id="spotlightSpeakBtn" class="center-spotlight-speak-btn" title="Vorlesen" aria-label="Vorlesen">🔊</button>
+          <button type="button" id="spotlightInfoBtn" class="center-spotlight-info-btn${infoActiveCls}" title="Erklärung umschalten" aria-label="Erklärung umschalten">💡</button>
+        </div>
+      `;
+    }
+
+    function renderGameBoard() {
+      if (!gameState) return;
+      const badge = document.getElementById('game-theme-badge');
+      const statusLine = document.getElementById('game-status-line');
+      const scoreboard = document.getElementById('game-scoreboard');
+      const grid = document.getElementById('memory-grid');
+      const remText = document.getElementById('game-remaining-text');
+      const actRemText = document.getElementById('game-action-remaining-text');
+      const footer = document.getElementById('card-info-footer');
+      const challengeBar = document.getElementById('challenge-winner-bar');
+
+      if (badge) badge.textContent = gameState.themeName;
+
+      const currentPlayer = gameState.players[gameState.currentPlayerIndex] || gameState.players[0];
+      if (statusLine) {
+        if (gameState.finished) {
+          statusLine.textContent = 'Partie abgeschlossen – danke fürs Mitspielen!';
+        } else if (gameState.soloMode) {
+          statusLine.textContent = `Solo-Lernmodus • Gefundene Paare: ${gameState.matchedCount}`;
+        } else {
+          statusLine.textContent = `Am Zug: ${currentPlayer ? currentPlayer.name : 'Spieler:in'}`;
+        }
+      }
+
+      if (scoreboard) {
+        scoreboard.innerHTML = gameState.players.map((p, i) => {
+          const activeCls = (!gameState.soloMode && i === gameState.currentPlayerIndex && !gameState.finished) ? ' is-active' : '';
+          const chips = p.pairs.map(() => `<span class="score-stack-chip"></span>`).join('')
+            + Array.from({ length: p.actionCount || 0 }).map(() => `<span class="score-action-chip"></span>`).join('');
+          const skipBadge = p.skipNext ? `<span class="score-action-badge">⏭️ Aussetzen</span>` : '';
+          return `
+            <div class="score-card${activeCls}">
+              <div>
+                <div class="score-name">${escapeHTML(p.name)}${skipBadge}</div>
+                <div class="score-sub">Aktionen: ${p.actionCount || 0}</div>
+                <div class="score-stack-visual">${chips}</div>
+              </div>
+              <span class="score-count">${p.pairs.length}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const remainingPairs = gameState.cards.filter((c) => !c.isAction && !c.matched && !c.removed).length / 2;
+      const remainingActions = gameState.cards.filter((c) => c.isAction && !c.matched && !c.removed).length;
+      if (remText) remText.textContent = `Verbleibende Paare: ${Math.max(0, Math.floor(remainingPairs))}`;
+      if (actRemText) actRemText.textContent = remainingActions > 0 ? `Aktionskarten: ${remainingActions}` : '';
+
+      if (footer) {
+        footer.classList.toggle('hidden', !showInfoFooter);
+      }
+
+      if (challengeBar) {
+        if (gameState.challengeActive && !gameState.soloMode) {
+          challengeBar.classList.remove('hidden');
+          const btns = gameState.players.map((p, idx) => (
+            `<button type="button" class="btn-challenge-winner" data-challenge-winner="${idx}">${escapeHTML(p.name)}</button>`
+          )).join('');
+          challengeBar.innerHTML = `
+            <span class="challenge-winner-label">⚡ Challenge: Wer gewinnt den Zug?</span>
+            <div class="challenge-winner-buttons">${btns}</div>
+          `;
+        } else {
+          challengeBar.classList.add('hidden');
+          challengeBar.innerHTML = '';
+        }
+      }
+
+      if (!grid) return;
+      const size = gameState.gridSize;
+      grid.className = `memory-grid grid-${size}x${size}${size >= 7 ? ' compact' : ''}`;
+      grid.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+
+      const centerStart = Math.floor((size - 2) / 2);
+      const centerIndices = new Set();
+      if (size >= 5) {
+        for (let r = centerStart; r < centerStart + 2; r++) {
+          for (let c = centerStart; c < centerStart + 2; c++) {
+            centerIndices.add(r * size + c);
+          }
+        }
+      }
+
+      const totalCells = size * size;
+      let cardCursor = 0;
+      let spotlightInserted = false;
+      const htmlParts = [];
+
+      for (let cellIdx = 0; cellIdx < totalCells; cellIdx++) {
+        if (centerIndices.has(cellIdx)) {
+          if (!spotlightInserted) {
+            spotlightInserted = true;
+            htmlParts.push(renderCenterSpotlightHTML());
+          }
+          continue;
+        }
+
+        const card = gameState.cards[cardCursor++];
+        if (!card || card.removed) {
+          htmlParts.push(`<div class="empty-card-slot" aria-hidden="true"></div>`);
+          continue;
+        }
+
+        const flipCls = card.flipped ? ' is-flipped' : '';
+        const matchCls = card.matched ? ' is-matched' : '';
+        const actionFrontCls = card.isAction ? ' is-action-card' : '';
+        const labelHTML = gameState.showLabels
+          ? `<div class="card-label">${escapeHTML(card.label)}</div>`
+          : '';
+
+        htmlParts.push(`
+          <div class="card-scene">
+            <button
+              type="button"
+              class="card-button${flipCls}${matchCls}"
+              data-card-index="${cardCursor - 1}"
+              aria-label="${escapeHTML(card.flipped ? card.label : 'Verdeckte Karte')}"
+            >
+              <div class="face back">${getCardBackHTML()}</div>
+              <div class="face front${actionFrontCls}">
+                <div class="card-symbol">${renderSymbolHTML(card.symbol)}</div>
+                ${labelHTML}
+              </div>
+            </button>
+          </div>
+        `);
+      }
+
+      grid.innerHTML = htmlParts.join('');
+
+      const spotCard = document.getElementById('center-spotlight-card');
+      if (spotCard) {
+        spotCard.addEventListener('click', (e) => {
+          if (e.target.closest('#spotlightSpeakBtn') || e.target.closest('#spotlightInfoBtn')) return;
+          gameState.spotlightShowExplanation = !gameState.spotlightShowExplanation;
+          renderGameBoard();
+          ppTriggerTranslateRefresh();
+        });
+      }
+      const spotSpeak = document.getElementById('spotlightSpeakBtn');
+      if (spotSpeak && gameState.spotlightCard) {
+        spotSpeak.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const c = gameState.spotlightCard;
+          speakTextGerman(c.partA && c.partB ? `${c.partA} ${c.partB} ${c.info || ''}` : `${c.label}. ${c.info || ''}`);
+        });
+      }
+      const spotInfo = document.getElementById('spotlightInfoBtn');
+      if (spotInfo) {
+        spotInfo.addEventListener('click', (e) => {
+          e.stopPropagation();
+          gameState.spotlightShowExplanation = !gameState.spotlightShowExplanation;
+          renderGameBoard();
+        });
+      }
+    }
+
+    /* =====================================================================
+       BEGRIFFSLISTE (#glossary) – ANZEIGEN, HINZUFÜGEN, BEARBEITEN, EXPORT
+       ===================================================================== */
+    function renderGlossary() {
+      const themeFilterSel = document.getElementById('glossary-theme-filter');
+      const formThemeSel = document.getElementById('gl-theme-select');
+      const searchInp = document.getElementById('glossary-search-input');
+      const countBadge = document.getElementById('glossary-count-badge');
+      const listEl = document.getElementById('glossary-list');
+
+      const keys = Object.keys(themesData);
+      const selectedFilter = themeFilterSel ? themeFilterSel.value : 'all';
+
+      if (themeFilterSel) {
+        themeFilterSel.innerHTML = `<option value="all">Alle Themen</option>` + keys.map((k) => (
+          `<option value="${escapeHTML(k)}" ${k === selectedFilter ? 'selected' : ''}>${escapeHTML(themesData[k].name)}</option>`
+        )).join('');
+      }
+      if (formThemeSel) {
+        formThemeSel.innerHTML = keys.map((k) => (
+          `<option value="${escapeHTML(k)}" ${k === currentThemeKey ? 'selected' : ''}>${escapeHTML(themesData[k].name)}</option>`
+        )).join('');
+      }
+
+      const q = (searchInp && searchInp.value ? searchInp.value : '').trim().toLowerCase();
+      const filterVal = themeFilterSel ? themeFilterSel.value : 'all';
+
+      const allEntries = [];
+      keys.forEach((tKey) => {
+        if (filterVal !== 'all' && filterVal !== tKey) return;
+        const tObj = themesData[tKey];
+        (tObj.pairs || []).forEach((p, idx) => {
+          const hay = `${p.label || ''} ${p.info || ''} ${p.example || ''} ${tObj.name || ''}`.toLowerCase();
+          if (!q || hay.includes(q)) {
+            allEntries.push({ themeKey: tKey, themeName: tObj.name, pair: p, index: idx });
+          }
+        });
+      });
+
+      if (countBadge) {
+        countBadge.textContent = `${allEntries.length} Einträge`;
+      }
+      if (!listEl) return;
+
+      if (allEntries.length === 0) {
+        listEl.innerHTML = `<div class="panel-note">Keine passenden Begriffspaare gefunden.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = allEntries.map(({ themeKey, themeName, pair, index }) => `
+        <div class="glossary-entry">
+          <div class="glossary-entry-main">
+            <div class="glossary-symbol">${renderSymbolHTML(pair.symbol)}</div>
+            <div>
+              <div class="glossary-entry-title">${escapeHTML(pair.label)}${pair.partB ? ` · <span style="color:var(--accent-teal-dark);">${escapeHTML(pair.partB)}</span>` : ''}</div>
+              <div class="glossary-entry-meta">Thema: ${escapeHTML(themeName)}</div>
+              <div class="glossary-entry-info">${escapeHTML(pair.info || '')}</div>
+              ${pair.example ? `<div class="glossary-entry-info" style="font-style:italic;">Beispiel: „${escapeHTML(pair.example)}“</div>` : ''}
+            </div>
+          </div>
+          <div class="glossary-entry-actions">
+            <button type="button" class="btn" style="padding: 6px 10px; font-size: 0.8rem;" data-gl-speak="${escapeHTML(pair.label)}. ${escapeHTML(pair.info || '')}">🔊</button>
+            <button type="button" class="btn" style="padding: 6px 10px; font-size: 0.8rem;" data-gl-edit-theme="${escapeHTML(themeKey)}" data-gl-edit-idx="${index}">✏️ Bearbeiten</button>
+            <button type="button" class="btn btn-danger-soft" data-gl-del-theme="${escapeHTML(themeKey)}" data-gl-del-idx="${index}">Löschen</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function exportGlossaryJSON() {
+      const payload = {
+        app: 'Ponto Pronto Kultur-Memory',
+        exportedAt: new Date().toISOString(),
+        themes: themesData
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ponto-pronto-themen.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+    }
+
+    /* =====================================================================
+       MULTIPLAYER / APPS SCRIPT ANBINDUNG
+       ===================================================================== */
+    function appendMpChat(sender, text) {
+      mpState.messages.push({ sender, text, ts: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) });
+      const box = document.getElementById('mp-chat-messages');
+      if (!box) return;
+      box.innerHTML = mpState.messages.map((m) => (
+        `<div class="mp-chat-line"><strong>${escapeHTML(m.sender)}</strong> <span style="color:#64748b;font-size:0.75rem;">${escapeHTML(m.ts)}</span>: ${escapeHTML(m.text)}</div>`
+      )).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function callAppsScript(action, extra = {}) {
+      const urlInp = document.getElementById('mp-script-url');
+      const url = (urlInp ? urlInp.value : mpState.scriptUrl || '').trim();
+      if (!url) {
+        showToast('Bitte zuerst die Google Apps Script Web-App-URL eintragen.');
+        return null;
+      }
+      mpState.scriptUrl = url;
+      try { localStorage.setItem(STORAGE_KEYS.mpScriptUrl, url); } catch (_e) {}
+
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action,
+            roomCode: mpState.roomCode,
+            playerName: mpState.playerName,
+            ...extra
+          })
+        });
+        return await res.json();
+      } catch (err) {
+        showToast('Verbindung zum Online-Raum fehlgeschlagen.');
+        return null;
+      }
+    }
+
+    /* =====================================================================
+       EVENT-BINDINGS
+       ===================================================================== */
+    function bindEvents() {
+      const closeToastBtn = document.getElementById('closeToastBtn');
+      if (closeToastBtn) closeToastBtn.addEventListener('click', hideToast);
+
+      // Spieler hinzufügen
+      const addPlayerBtn = document.getElementById('addPlayerBtn');
+      const playerInput = document.getElementById('player-input');
+      const doAddPlayer = () => {
+        if (!playerInput) return;
+        const val = playerInput.value.trim();
+        if (!val) return;
+        if (players.length >= 8) {
+          showToast('Maximal 8 Spieler:innen pro Runde.');
+          return;
+        }
+        players.push(val);
+        if (!rememberedNames.includes(val)) {
+          rememberedNames.unshift(val);
+          rememberedNames = rememberedNames.slice(0, 20);
+        }
+        playerInput.value = '';
+        saveSettings();
+        renderPlayersSetup();
+      };
+      if (addPlayerBtn) addPlayerBtn.addEventListener('click', doAddPlayer);
+      if (playerInput) {
+        playerInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            doAddPlayer();
+          }
+        });
+      }
+
+      const chipsWrap = document.getElementById('remembered-chips');
+      if (chipsWrap) {
+        chipsWrap.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-quick-name]');
+          if (!btn || players.length >= 8) return;
+          const n = btn.getAttribute('data-quick-name');
+          players.push(n);
+          saveSettings();
+          renderPlayersSetup();
+        });
+      }
+
+      const playersList = document.getElementById('setup-players-list');
+      if (playersList) {
+        playersList.addEventListener('click', (e) => {
+          const moveBtn = e.target.closest('[data-move-player]');
+          if (moveBtn) {
+            const idx = parseInt(moveBtn.getAttribute('data-move-player'), 10);
+            const dir = parseInt(moveBtn.getAttribute('data-dir'), 10);
+            const target = idx + dir;
+            if (target >= 0 && target < players.length) {
+              const tmp = players[idx];
+              players[idx] = players[target];
+              players[target] = tmp;
+              saveSettings();
+              renderPlayersSetup();
+            }
+            return;
+          }
+          const delBtn = e.target.closest('[data-remove-player]');
+          if (delBtn && players.length > 1) {
+            const idx = parseInt(delBtn.getAttribute('data-remove-player'), 10);
+            players.splice(idx, 1);
+            saveSettings();
+            renderPlayersSetup();
+          }
+        });
+      }
+
+      // Themenauswahl & Umbenennung & JSON
+      const themeSel = document.getElementById('theme-select');
+      if (themeSel) {
+        themeSel.addEventListener('change', () => {
+          currentThemeKey = themeSel.value;
+          saveSettings();
+          renderThemesSetup();
+        });
+      }
+
+      const saveThemeNameBtn = document.getElementById('saveThemeNameBtn');
+      const themeRenameInp = document.getElementById('theme-name-edit-input');
+      if (saveThemeNameBtn && themeRenameInp) {
+        saveThemeNameBtn.addEventListener('click', () => {
+          const newName = themeRenameInp.value.trim();
+          if (!newName || !themesData[currentThemeKey]) return;
+          themesData[currentThemeKey].name = newName;
+          saveSettings();
+          renderThemesSetup();
+          showToast(`Themenname gespeichert: „${newName}“`);
+        });
+      }
+
+      const shuffleThemesBtn = document.getElementById('shuffleThemesBtn');
+      if (shuffleThemesBtn) {
+        shuffleThemesBtn.addEventListener('click', () => {
+          const keys = Object.keys(themesData);
+          if (keys.length > 1) {
+            const nextKey = keys[(keys.indexOf(currentThemeKey) + 1) % keys.length];
+            currentThemeKey = nextKey;
+            saveSettings();
+            renderThemesSetup();
+          }
+        });
+      }
+
+      const jsonFileInput = document.getElementById('json-file-input');
+      const importJsonBtn = document.getElementById('importJsonBtn');
+      if (importJsonBtn && jsonFileInput) {
+        importJsonBtn.addEventListener('click', () => jsonFileInput.click());
+        jsonFileInput.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          try {
+            const text = await file.text();
+            const parsed = JSON.parse(text);
+            if (parsed && Array.isArray(parsed.pairs) && parsed.pairs.length >= 2) {
+              const key = 'custom_' + Date.now();
+              themesData[key] = {
+                name: parsed.name || file.name.replace(/\.json$/i, ''),
+                description: parsed.description || 'Importiertes JSON-Thema',
+                pairs: parsed.pairs
+              };
+              currentThemeKey = key;
+              saveSettings();
+              renderThemesSetup();
+              showToast(`Thema „${themesData[key].name}“ geladen (${parsed.pairs.length} Paare).`);
+            } else if (parsed && parsed.themes && typeof parsed.themes === 'object') {
+              Object.keys(parsed.themes).forEach((k) => {
+                themesData[k] = parsed.themes[k];
+              });
+              const firstKey = Object.keys(parsed.themes)[0];
+              if (firstKey) currentThemeKey = firstKey;
+              saveSettings();
+              renderThemesSetup();
+              showToast('JSON-Themenpaket erfolgreich importiert.');
+            } else {
+              showToast('JSON-Format nicht erkannt (erwartet wird { name, pairs: [...] }).');
+            }
+          } catch (_err) {
+            showToast('Fehler beim Lesen der JSON-Datei.');
+          }
+          jsonFileInput.value = '';
+        });
+      }
+
+      const downloadSampleBtn = document.getElementById('downloadSampleJsonBtn');
+      if (downloadSampleBtn) {
+        downloadSampleBtn.addEventListener('click', () => {
+          const sample = {
+            name: 'Mein eigenes Thema',
+            description: 'Beispiel für ein eigenes Kultur-Memory-Thema',
+            pairs: [
+              { id: 'ex_1', label: 'Apfel', symbol: '🍎', info: 'Knackiges Obst für zwischendurch.', example: 'Ich esse gerne einen Apfel.' },
+              { id: 'ex_2', label: 'Brot', symbol: '🍞', info: 'Grundnahrungsmittel zum Frühstück oder Abendbrot.', example: 'Frisches Brot duftet gut.' },
+              { id: 'ex_3', label: 'Buch', symbol: '📖', info: 'Zum Lesen, Lernen und Entdecken.', example: 'Abends lese ich ein Kapitel im Buch.' },
+              { id: 'ex_4', label: 'Sonne', symbol: '☀️', info: 'Spendet Licht und Wärme.', example: 'Heute scheint die Sonne.' }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(sample, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'ponto-pronto-beispiel-thema.json';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 500);
+        });
+      }
+
+      // Optionen
+      const gridSel = document.getElementById('grid-size-select');
+      if (gridSel) {
+        gridSel.addEventListener('change', () => {
+          gridSize = parseInt(gridSel.value, 10) || 6;
+          updateActionCountOptions();
+          updateStatsStrip();
+          saveSettings();
+        });
+      }
+
+      const actSel = document.getElementById('action-count-select');
+      if (actSel) {
+        actSel.addEventListener('change', () => {
+          actionCardCount = parseInt(actSel.value, 10) || 0;
+          updateActionCountOptions();
+          updateStatsStrip();
+          saveSettings();
+        });
+      }
+
+      const matchSel = document.getElementById('match-option-select');
+      if (matchSel) {
+        matchSel.addEventListener('change', () => {
+          matchOption = matchSel.value === 'B' ? 'B' : 'A';
+          saveSettings();
+        });
+      }
+
+      const lblChk = document.getElementById('opt-show-labels');
+      if (lblChk) lblChk.addEventListener('change', () => { showLabels = lblChk.checked; saveSettings(); });
+
+      const soloChk = document.getElementById('opt-solo-mode');
+      if (soloChk) {
+        soloChk.addEventListener('change', () => {
+          soloMode = soloChk.checked;
+          saveSettings();
+          renderPlayersSetup();
+        });
+      }
+
+      const ttsChk = document.getElementById('opt-tts-auto');
+      if (ttsChk) ttsChk.addEventListener('change', () => { ttsAuto = ttsChk.checked; saveSettings(); });
+
+      const spotChk = document.getElementById('opt-spotlight-full-proverb');
+      if (spotChk) spotChk.addEventListener('change', () => { spotlightFullProverb = spotChk.checked; saveSettings(); });
+
+      const timerSel = document.getElementById('solo-timer-option-select');
+      if (timerSel) timerSel.addEventListener('change', () => { soloTimerOption = timerSel.value; saveSettings(); });
+
+      const footerChk = document.getElementById('opt-show-info-footer');
+      if (footerChk) footerChk.addEventListener('change', () => { showInfoFooter = footerChk.checked; saveSettings(); });
+
+      const prevSel = document.getElementById('preview-seconds-select');
+      const customWrap = document.getElementById('preview-custom-wrap');
+      const customInp = document.getElementById('preview-custom-input');
+      if (prevSel) {
+        prevSel.addEventListener('change', () => {
+          previewSecondsSetting = prevSel.value;
+          if (customWrap) customWrap.classList.toggle('hidden', previewSecondsSetting !== 'custom');
+          saveSettings();
+        });
+      }
+      if (customInp) {
+        customInp.addEventListener('change', () => {
+          previewCustomSeconds = Math.max(1, Math.min(60, parseInt(customInp.value, 10) || 5));
+          customInp.value = String(previewCustomSeconds);
+          saveSettings();
+        });
+      }
+
+      // Navigation & Spielstart
+      const startGameBtn = document.getElementById('startGameBtn');
+      if (startGameBtn) startGameBtn.addEventListener('click', startNewGame);
+
+      const resumeGameBtn = document.getElementById('resumeGameBtn');
+      if (resumeGameBtn) resumeGameBtn.addEventListener('click', () => setActiveView('game'));
+
+      const gameOpenSetupBtn = document.getElementById('gameOpenSetupBtn');
+      if (gameOpenSetupBtn) gameOpenSetupBtn.addEventListener('click', () => setActiveView('setup'));
+
+      const gameRestartBtn = document.getElementById('gameRestartBtn');
+      if (gameRestartBtn) gameRestartBtn.addEventListener('click', startNewGame);
+
+      const toggleInfoFooterBtn = document.getElementById('toggleInfoFooterBtn');
+      if (toggleInfoFooterBtn) {
+        toggleInfoFooterBtn.addEventListener('click', () => {
+          showInfoFooter = !showInfoFooter;
+          saveSettings();
+          renderGameBoard();
+        });
+      }
+
+      const finishPreviewBtn = document.getElementById('btn-finish-preview-early');
+      if (finishPreviewBtn) finishPreviewBtn.addEventListener('click', finishPreviewEarly);
+
+      // Kartenklick & Doppelklick
+      const grid = document.getElementById('memory-grid');
+      if (grid) {
+        grid.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-card-index]');
+          if (!btn) return;
+          handleCardClick(parseInt(btn.getAttribute('data-card-index'), 10));
+        });
+        grid.addEventListener('dblclick', (e) => {
+          const btn = e.target.closest('[data-card-index]');
+          if (!btn) return;
+          handleCardDoubleClick(parseInt(btn.getAttribute('data-card-index'), 10));
+        });
+      }
+
+      // Challenge-Gewinner
+      const challengeBar = document.getElementById('challenge-winner-bar');
+      if (challengeBar) {
+        challengeBar.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-challenge-winner]');
+          if (!btn || !gameState) return;
+          const winnerIdx = parseInt(btn.getAttribute('data-challenge-winner'), 10);
+          if (!Number.isNaN(winnerIdx) && gameState.players[winnerIdx]) {
+            gameState.currentPlayerIndex = winnerIdx;
+            gameState.challengeActive = false;
+            gameState.locked = false;
+            showToast(`${gameState.players[winnerIdx].name} gewinnt die Challenge und ist als Nächstes dran.`);
+            renderGameBoard();
+          }
+        });
+      }
+
+      // Vorleseleiste
+      const speakWordBtn = document.getElementById('ttsSpeakWordBtn');
+      if (speakWordBtn) {
+        speakWordBtn.addEventListener('click', () => {
+          const c = gameState && gameState.spotlightCard;
+          if (!c) {
+            showToast('Bitte zuerst eine Karte aufdecken.');
+            return;
+          }
+          speakTextGerman(c.partA && c.partB ? `${c.partA} ${c.partB}` : c.label);
+        });
+      }
+      const speakExplainBtn = document.getElementById('ttsSpeakExplainBtn');
+      if (speakExplainBtn) {
+        speakExplainBtn.addEventListener('click', () => {
+          const c = gameState && gameState.spotlightCard;
+          if (!c) {
+            showToast('Bitte zuerst eine Karte aufdecken.');
+            return;
+          }
+          const txt = c.partA && c.partB ? `${c.partA} ${c.partB}. ${c.info || ''}` : `${c.label}. ${c.info || ''}`;
+          speakTextGerman(txt);
+        });
+      }
+      const stopSpeechBtn = document.getElementById('ttsStopBtn');
+      if (stopSpeechBtn) stopSpeechBtn.addEventListener('click', stopSpeech);
+
+      // Begriffsliste öffnen & schließen
+      const openGlSetup = document.getElementById('openGlossaryBtn');
+      const openGlGame = document.getElementById('gameOpenGlossaryBtn');
+      const backGl = document.getElementById('glossaryBackBtn');
+      if (openGlSetup) {
+        openGlSetup.addEventListener('click', () => {
+          returnViewFromGlossary = 'setup';
+          setActiveView('glossary');
+        });
+      }
+      if (openGlGame) {
+        openGlGame.addEventListener('click', () => {
+          returnViewFromGlossary = 'game';
+          setActiveView('glossary');
+        });
+      }
+      if (backGl) {
+        backGl.addEventListener('click', () => setActiveView(returnViewFromGlossary));
+      }
+
+      // Begriffsliste speichern / bearbeiten / filtern / exportieren
+      const glSaveBtn = document.getElementById('glossarySaveEntryBtn');
+      if (glSaveBtn) {
+        glSaveBtn.addEventListener('click', () => {
+          const selTheme = document.getElementById('gl-theme-select');
+          const customThemeInp = document.getElementById('gl-theme-custom');
+          const labelInp = document.getElementById('gl-label-input');
+          const symbolInp = document.getElementById('gl-symbol-input');
+          const infoInp = document.getElementById('gl-info-input');
+          const exampleInp = document.getElementById('gl-example-input');
+
+          const label = (labelInp ? labelInp.value : '').trim();
+          const info = (infoInp ? infoInp.value : '').trim();
+          const symbol = (symbolInp ? symbolInp.value : '').trim() || '✨';
+          const example = (exampleInp ? exampleInp.value : '').trim();
+          const customThemeName = (customThemeInp ? customThemeInp.value : '').trim();
+
+          if (!label || !info) {
+            showToast('Bitte Begriff und Erklärung ausfüllen.');
+            return;
+          }
+
+          let targetKey = selTheme ? selTheme.value : currentThemeKey;
+          if (customThemeName) {
+            const existingKey = Object.keys(themesData).find(
+              (k) => themesData[k].name.toLowerCase() === customThemeName.toLowerCase()
+            );
+            if (existingKey) {
+              targetKey = existingKey;
+            } else {
+              targetKey = 'theme_' + Date.now();
+              themesData[targetKey] = {
+                name: customThemeName,
+                description: `Eigenes Thema: ${customThemeName}`,
+                pairs: []
+              };
+            }
+          }
+
+          if (!themesData[targetKey]) {
+            themesData[targetKey] = { name: 'Eigenes Thema', description: '', pairs: [] };
+          }
+
+          if (glossaryEditingId && glossaryEditingId.themeKey && typeof glossaryEditingId.index === 'number') {
+            const editTheme = themesData[glossaryEditingId.themeKey];
+            if (editTheme && editTheme.pairs[glossaryEditingId.index]) {
+              const existingPair = editTheme.pairs[glossaryEditingId.index];
+              const updatedPair = { ...existingPair, label, symbol, info, example };
+              if (glossaryEditingId.themeKey === targetKey) {
+                editTheme.pairs[glossaryEditingId.index] = updatedPair;
+              } else {
+                editTheme.pairs.splice(glossaryEditingId.index, 1);
+                themesData[targetKey].pairs.push(updatedPair);
+              }
+              glossaryEditingId = null;
+              document.getElementById('glossary-form-title').textContent = 'Neues Begriffspaar hinzufügen';
+              document.getElementById('glossaryCancelEditBtn').classList.add('hidden');
+              showToast('Begriffspaar aktualisiert.');
+            }
+          } else {
+            themesData[targetKey].pairs.push({
+              id: 'custom_' + Date.now(),
+              label,
+              symbol,
+              info,
+              example
+            });
+            showToast(`„${label}“ zur Begriffsliste hinzugefügt.`);
+          }
+
+          if (labelInp) labelInp.value = '';
+          if (symbolInp) symbolInp.value = '';
+          if (infoInp) infoInp.value = '';
+          if (exampleInp) exampleInp.value = '';
+          if (customThemeInp) customThemeInp.value = '';
+
+          saveSettings();
+          renderGlossary();
+          renderThemesSetup();
+        });
+      }
+
+      const glCancelEditBtn = document.getElementById('glossaryCancelEditBtn');
+      if (glCancelEditBtn) {
+        glCancelEditBtn.addEventListener('click', () => {
+          glossaryEditingId = null;
+          document.getElementById('glossary-form-title').textContent = 'Neues Begriffspaar hinzufügen';
+          glCancelEditBtn.classList.add('hidden');
+          ['gl-label-input', 'gl-symbol-input', 'gl-info-input', 'gl-example-input', 'gl-theme-custom'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+          });
+        });
+      }
+
+      const glList = document.getElementById('glossary-list');
+      if (glList) {
+        glList.addEventListener('click', (e) => {
+          const spk = e.target.closest('[data-gl-speak]');
+          if (spk) {
+            speakTextGerman(spk.getAttribute('data-gl-speak'));
+            return;
+          }
+          const editBtn = e.target.closest('[data-gl-edit-theme]');
+          if (editBtn) {
+            const tKey = editBtn.getAttribute('data-gl-edit-theme');
+            const idx = parseInt(editBtn.getAttribute('data-gl-edit-idx'), 10);
+            const p = themesData[tKey] && themesData[tKey].pairs[idx];
+            if (!p) return;
+            glossaryEditingId = { themeKey: tKey, index: idx };
+            document.getElementById('gl-theme-select').value = tKey;
+            document.getElementById('gl-label-input').value = p.label || '';
+            document.getElementById('gl-symbol-input').value = p.symbol || '';
+            document.getElementById('gl-info-input').value = p.info || '';
+            document.getElementById('gl-example-input').value = p.example || '';
+            document.getElementById('glossary-form-title').textContent = 'Begriffspaar bearbeiten';
+            document.getElementById('glossaryCancelEditBtn').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+          }
+          const delBtn = e.target.closest('[data-gl-del-theme]');
+          if (delBtn) {
+            const tKey = delBtn.getAttribute('data-gl-del-theme');
+            const idx = parseInt(delBtn.getAttribute('data-gl-del-idx'), 10);
+            if (themesData[tKey] && themesData[tKey].pairs[idx]) {
+              themesData[tKey].pairs.splice(idx, 1);
+              saveSettings();
+              renderGlossary();
+              renderThemesSetup();
+              showToast('Eintrag entfernt.');
+            }
+          }
+        });
+      }
+
+      const glSearch = document.getElementById('glossary-search-input');
+      const glFilter = document.getElementById('glossary-theme-filter');
+      if (glSearch) glSearch.addEventListener('input', renderGlossary);
+      if (glFilter) glFilter.addEventListener('change', renderGlossary);
+
+      const glExportBtn = document.getElementById('glossaryExportJsonBtn');
+      if (glExportBtn) glExportBtn.addEventListener('click', exportGlossaryJSON);
+
+      const setupExportBtn = document.getElementById('setupExportJsonBtn');
+      if (setupExportBtn) setupExportBtn.addEventListener('click', exportGlossaryJSON);
+
+      const glResetBtn = document.getElementById('glossaryResetBtn');
+      if (glResetBtn) {
+        glResetBtn.addEventListener('click', () => {
+          themesData = JSON.parse(JSON.stringify(INITIAL_THEMES));
+          currentThemeKey = 'alltag_wohnung';
+          try { localStorage.removeItem(STORAGE_KEYS.customThemes); } catch (_e) {}
+          saveSettings();
+          renderGlossary();
+          renderThemesSetup();
+          showToast('Standard-Begriffe wiederhergestellt.');
+        });
+      }
+
+      // Online-Raum Buttons
+      const mpCreateBtn = document.getElementById('mp-create-room-btn');
+      const mpJoinBtn = document.getElementById('mp-join-room-btn');
+      const mpSendChatBtn = document.getElementById('mp-send-chat-btn');
+      const mpChatInp = document.getElementById('mp-chat-input');
+
+      if (mpCreateBtn) {
+        mpCreateBtn.addEventListener('click', async () => {
+          const nameInp = document.getElementById('mp-player-name');
+          const codeInp = document.getElementById('mp-room-code');
+          mpState.playerName = (nameInp ? nameInp.value : '').trim() || players[0] || 'Master';
+          const code = ((codeInp ? codeInp.value : '').trim() || Math.random().toString(36).slice(2, 8)).toUpperCase();
+          mpState.roomCode = code;
+          if (codeInp) codeInp.value = code;
+          try {
+            localStorage.setItem(STORAGE_KEYS.mpPlayerName, mpState.playerName);
+            localStorage.setItem(STORAGE_KEYS.mpRoomCode, mpState.roomCode);
+          } catch (_e) {}
+          const resp = await callAppsScript('createRoom', { roomCode: code, playerName: mpState.playerName });
+          mpState.enabled = true;
+          mpState.isMaster = true;
+          const st = document.getElementById('mp-room-status');
+          if (st) st.textContent = `Raum ${code} (Master)`;
+          showToast(resp && resp.ok ? `Online-Raum ${code} erstellt.` : `Raumcode ${code} vorbereitet.`);
+        });
+      }
+
+      if (mpJoinBtn) {
+        mpJoinBtn.addEventListener('click', async () => {
+          const nameInp = document.getElementById('mp-player-name');
+          const codeInp = document.getElementById('mp-room-code');
+          mpState.playerName = (nameInp ? nameInp.value : '').trim() || 'Gast';
+          mpState.roomCode = ((codeInp ? codeInp.value : '').trim() || '').toUpperCase();
+          if (!mpState.roomCode) {
+            showToast('Bitte einen Raumcode eingeben.');
+            return;
+          }
+          try {
+            localStorage.setItem(STORAGE_KEYS.mpPlayerName, mpState.playerName);
+            localStorage.setItem(STORAGE_KEYS.mpRoomCode, mpState.roomCode);
+          } catch (_e) {}
+          const resp = await callAppsScript('joinRoom', { roomCode: mpState.roomCode, playerName: mpState.playerName });
+          mpState.enabled = true;
+          const st = document.getElementById('mp-room-status');
+          if (st) st.textContent = `Raum ${mpState.roomCode}`;
+          showToast(resp && resp.ok ? `Raum ${mpState.roomCode} beigetreten.` : `Raum ${mpState.roomCode} verbunden.`);
+        });
+      }
+
+      const doSendChat = async () => {
+        if (!mpChatInp) return;
+        const txt = mpChatInp.value.trim();
+        if (!txt) return;
+        const sender = mpState.playerName || players[0] || 'Spieler:in';
+        appendMpChat(sender, txt);
+        mpChatInp.value = '';
+        if (mpState.enabled && mpState.scriptUrl) {
+          await callAppsScript('chat', { text: txt });
+        }
+      };
+      if (mpSendChatBtn) mpSendChatBtn.addEventListener('click', doSendChat);
+      if (mpChatInp) {
+        mpChatInp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            doSendChat();
+          }
+        });
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadSettings();
+      ppInitFlagStripAndAccount();
+      bindEvents();
+      syncSetupUI();
+    });
+  </script>
+</body>
+</html>

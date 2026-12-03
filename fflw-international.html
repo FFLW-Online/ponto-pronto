@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FFLW International – Sprachen &amp; Länder</title>
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --ink-primary: #0f172a;
+      --ink-secondary: #475569;
+      --border-soft: #cbd5e1;
+      --accent-teal: #189aa3;
+      --accent-teal-dark: #117b82;
+      --accent-green: #15803d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-page);
+      color: var(--ink-primary);
+      padding: 20px 16px 48px;
+    }
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+    .topbar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      margin-bottom: 20px;
+    }
+    .topbar h1 {
+      margin: 4px 0 4px;
+      font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+    }
+    .topbar p {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 0.92rem;
+    }
+    .badge {
+      display: inline-block;
+      background: #e6f6f7;
+      color: var(--accent-teal-dark);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn {
+      border: 1px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--ink-primary);
+      border-radius: 12px;
+      padding: 10px 15px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn-primary {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: #166534; }
+    .btn-teal {
+      background: var(--accent-teal);
+      border-color: var(--accent-teal);
+      color: #ffffff;
+    }
+    .btn-teal:hover { background: var(--accent-teal-dark); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .lang-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .lang-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-teal);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+    }
+    .lang-card.is-active {
+      border-color: var(--accent-green);
+      background: #f0fdf4;
+    }
+    .lang-flag { font-size: 1.6rem; line-height: 1; }
+    .lang-name { font-weight: 700; font-size: 0.96rem; }
+    .lang-code { font-size: 0.78rem; color: var(--ink-secondary); text-transform: uppercase; }
+    .note-box {
+      margin-top: 22px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-left: 4px solid var(--accent-teal);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+    }
+    .note-box strong { color: var(--ink-primary); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <span class="badge">Freundeskreis Leutenbach–Winnenden • Sprachen &amp; Länder</span>
+        <h1>FFLW International</h1>
+        <p id="fflw-return-subtitle">Wähle eine Sprache aus und kehre jederzeit direkt zum Spiel zurück.</p>
+      </div>
+      <div class="actions">
+        <a id="fflw-back-to-game-btn" href="ponto-pronto.html" class="btn btn-primary">← Zurück zum Spiel</a>
+        <button id="fflw-export-html-btn" type="button" class="btn btn-teal">📤 Exportieren</button>
+      </div>
+    </header>
+
+    <section id="fflw-lang-grid" class="grid" aria-label="Sprachenauswahl"></section>
+
+    <section class="note-box">
+      <strong>Hinweis zur Übersetzung &amp; Audio-Unterstützung:</strong> Die Textübersetzung läuft aktuell über Google Translate (<em>Translate Now</em>), sodass Menüs, Kärtchen, Sprüche und Erklärungen übersetzt gelesen werden können. Für Menschen mit geringer Lesekompetenz oder Analphabetismus sowie für echte Muttersprachler-Aufnahmen aus dem Freundeskreis lassen sich künftig Sprachmodelle und eigene Audio-Aufnahmen ergänzen.
+    </section>
+  </div>
+
+  <script>
+    const FFLW_LANGUAGES = [
+      { flag: '🇩🇪', lang: 'de', name: 'Deutsch' },
+      { flag: '🇬🇧', lang: 'en', name: 'English' },
+      { flag: '🇺🇦', lang: 'uk', name: 'Українська' },
+      { flag: '🇷🇺', lang: 'ru', name: 'Русский' },
+      { flag: '🇹🇷', lang: 'tr', name: 'Türkçe' },
+      { flag: '🇸🇦', lang: 'ar', name: 'العربية' },
+      { flag: '🇮🇷', lang: 'fa', name: 'فارسی' },
+      { flag: '🇦🇫', lang: 'ps', name: 'پښتو' },
+      { flag: '🇪🇷', lang: 'ti', name: 'ትግርኛ' },
+      { flag: '🇸🇴', lang: 'so', name: 'Soomaali' },
+      { flag: '🇫🇷', lang: 'fr', name: 'Français' },
+      { flag: '🇪🇸', lang: 'es', name: 'Español' },
+      { flag: '🇮🇹', lang: 'it', name: 'Italiano' },
+      { flag: '🇵🇱', lang: 'pl', name: 'Polski' },
+      { flag: '🇷🇴', lang: 'ro', name: 'Română' },
+      { flag: '🇭🇷', lang: 'hr', name: 'Hrvatski' }
+    ];
+
+    const SELECTED_LANG_KEY = 'pp_selected_lang_v1';
+
+    function getSafeReturnTarget() {
+      try {
+        const params = new URLSearchParams(window.location.search || '');
+        const raw = (params.get('return') || '').trim();
+        // Nur sichere relative HTML-Ziele erlauben
+        if (/^[a-zA-Z0-9._-]+\.html$/.test(raw)) {
+          return raw;
+        }
+      } catch (_e) {}
+      return 'ponto-pronto.html';
+    }
+
+    function getCurrentLang() {
+      try {
+        return localStorage.getItem(SELECTED_LANG_KEY) || 'de';
+      } catch (_e) {
+        return 'de';
+      }
+    }
+
+    function selectLanguage(lang) {
+      const target = (lang || 'de').toLowerCase();
+      try {
+        localStorage.setItem(SELECTED_LANG_KEY, target);
+      } catch (_e) {}
+      const cookieVal = '/de/' + target;
+      document.cookie = 'googtrans=' + cookieVal + ';path=/;max-age=31536000';
+      renderLangCards();
+    }
+
+    function renderLangCards() {
+      const grid = document.getElementById('fflw-lang-grid');
+      if (!grid) return;
+      const active = getCurrentLang();
+      grid.innerHTML = FFLW_LANGUAGES.map((item) => {
+        const isAct = item.lang === active ? ' is-active' : '';
+        return `
+          <button type="button" class="lang-card${isAct}" data-fflw-lang="${item.lang}">
+            <div>
+              <div class="lang-name">${item.name}</div>
+              <div class="lang-code">${item.lang}</div>
+            </div>
+            <span class="lang-flag" aria-hidden="true">${item.flag}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const returnTarget = getSafeReturnTarget();
+      const backBtn = document.getElementById('fflw-back-to-game-btn');
+      const sub = document.getElementById('fflw-return-subtitle');
+      if (backBtn) {
+        backBtn.href = returnTarget;
+        backBtn.textContent = returnTarget === 'index.html' ? '← Zurück zur Startseite' : '← Zurück zum Spiel';
+      }
+      if (sub) {
+        sub.textContent = `Wähle eine Sprache aus und kehre über den Zurück-Button direkt nach ${returnTarget} zurück.`;
+      }
+
+      renderLangCards();
+
+      const grid = document.getElementById('fflw-lang-grid');
+      if (grid) {
+        grid.addEventListener('click', (e) => {
+          const card = e.target.closest('[data-fflw-lang]');
+          if (!card) return;
+          selectLanguage(card.getAttribute('data-fflw-lang'));
+        });
+      }
+
+      const exportBtn = document.getElementById('fflw-export-html-btn');
+      if (exportBtn) {
+        exportBtn.addEventListener('click', () => {
+          const htmlContent = '<!DOCTYPE html>
+' + document.documentElement.outerHTML;
+          const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'fflw-international.html';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 500);
+        });
+      }
+    });
+  </script>
+</body>
+</html>
